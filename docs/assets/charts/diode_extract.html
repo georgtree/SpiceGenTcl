@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>ticklEcharts !!!</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  
+<style>
+html, body { margin: 0; padding: 0; }
+.chart-container { max-width: 100%; }
+</style>
+<script>
+window.addEventListener("load", function () {
+    document.querySelectorAll(".chart-container").forEach(function (element) {
+        function resize() {
+            const chart = window.echarts && echarts.getInstanceByDom(element);
+            if (chart) chart.resize();
+        }
+        resize();
+        if (window.ResizeObserver) new ResizeObserver(resize).observe(element);
+        else window.addEventListener("resize", resize);
+    });
+});
+</script>
+</head>
+  <body>
+    <div id="diode_extract" class="chart-container" style="width:800px; height:500px;"></div>
+    <script>
+      var chart_diode_extract = echarts.init(document.getElementById("diode_extract"), null, {renderer: "canvas"});
+      var option_diode_extract = {
+  "backgroundColor": "rgba(0,0,0,0)",
+  "color": [
+    "#5470c6",
+    "#91cc75",
+    "#fac858",
+    "#ee6666",
+    "#73c0de",
+    "#3ba272",
+    "#fc8452",
+    "#9a60b4",
+    "#ea7ccc"
+  ],
+  "animation": false,
+  "animationDuration": 1000,
+  "animationDurationUpdate": 500,
+  "animationEasing": "cubicInOut",
+  "animationEasingUpdate": "cubicInOut",
+  "animationThreshold": 2000,
+  "progressiveThreshold": 3000,
+  "xAxis": [
+    {
+      "show": true,
+      "type": "value",
+      "gridIndex": 0,
+      "position": "bottom",
+      "name": "v(anode), V",
+      "nameLocation": "end",
+      "nameGap": 15,
+      "nameRotate": 0,
+      "inverse": false,
+      "boundaryGap": true,
+      "min": 0.4,
+      "max": 1.6,
+      "scale": false,
+      "silent": false,
+      "triggerEvent": false,
+      "minorTick": {
+        "show": true,
+        "splitNumber": 5,
+        "length": 3
+      },
+      "splitLine": {
+        "show": true,
+        "onZero": true,
+        "symbol": null
+      },
+      "zlevel": 0,
+      "z": 0
+    },
+    {
+      "show": true,
+      "type": "value",
+      "gridIndex": 1,
+      "position": "bottom",
+      "name": "v(anode), V",
+      "nameLocation": "end",
+      "nameGap": 15,
+      "nameRotate": 0,
+      "inverse": false,
+      "boundaryGap": true,
+      "min": 0.4,
+      "max": 1.6,
+      "scale": false,
+      "silent": false,
+      "triggerEvent": false,
+      "minorTick": {
+        "show": true,
+        "splitNumber": 5,
+        "length": 3
+      },
+      "splitLine": {
+        "show": true,
+        "onZero": true,
+        "symbol": null
+      },
+      "zlevel": 0,
+      "z": 0
+    }
+  ],
+  "yAxis": [
+    {
+      "show": true,
+      "gridIndex": 0,
+      "position": "left",
+      "realtimeSort": true,
+      "sortSeriesIndex": 0,
+      "type": "log",
+      "name": "Idiode, A",
+      "nameLocation": "end",
+      "nameGap": 15,
+      "nameRotate": 0,
+      "inverse": false,
+      "boundaryGap": false,
+      "min": "dataMin",
+      "max": 0.1,
+      "scale": false,
+      "silent": false,
+      "triggerEvent": false,
+      "minorTick": {
+        "show": true,
+        "splitNumber": 5,
+        "length": 3
+      },
+      "splitLine": {
+        "show": true,
+        "onZero": true,
+        "symbol": null
+      },
+      "zlevel": 0,
+      "z": 0
+    },
+    {
+      "show": true,
+      "gridIndex": 1,
+      "position": "left",
+      "realtimeSort": true,
+      "sortSeriesIndex": 0,
+      "type": "value",
+      "name": "Idiode, A",
+      "nameLocation": "end",
+      "nameGap": 15,
+      "nameRotate": 0,
+      "inverse": false,
+      "boundaryGap": false,
+      "min": 0.0,
+      "max": "dataMax",
+      "scale": false,
+      "silent": false,
+      "triggerEvent": false,
+      "minorTick": {
+        "show": true,
+        "splitNumber": 5,
+        "length": 3
+      },
+      "splitLine": {
+        "show": true,
+        "onZero": true,
+        "symbol": null
+      },
+      "zlevel": 0,
+      "z": 0
+    }
+  ],
+  "title": [
+    {
+      "show": true,
+      "target": "blank",
+      "subtarget": "blank",
+      "textAlign": null,
+      "textVerticalAlign": "auto",
+      "padding": 5,
+      "itemGap": 10,
+      "z": 2,
+      "left": "auto",
+      "top": "auto",
+      "right": "auto",
+      "bottom": "auto",
+      "backgroundColor": "transparent",
+      "borderColor": "transparent",
+      "borderWidth": 1,
+      "borderRadius": 0
+    },
+    {
+      "show": true,
+      "target": "blank",
+      "subtarget": "blank",
+      "textAlign": null,
+      "textVerticalAlign": "auto",
+      "padding": 5,
+      "itemGap": 10,
+      "z": 2,
+      "left": "auto",
+      "top": "auto",
+      "right": "auto",
+      "bottom": "auto",
+      "backgroundColor": "transparent",
+      "borderColor": "transparent",
+      "borderWidth": 1,
+      "borderRadius": 0
+    }
+  ],
+  "legend": [
+    {
+      "type": "plain",
+      "show": true,
+      "z": 2,
+      "left": "center",
+      "top": "auto",
+      "right": "auto",
+      "bottom": "auto",
+      "width": "auto",
+      "height": "auto",
+      "orient": "horizontal",
+      "align": "auto",
+      "padding": 5,
+      "itemGap": 10,
+      "itemWidth": 25,
+      "itemHeight": 14,
+      "symbolRotate": "inherit",
+      "selectedMode": true,
+      "inactiveColor": "rgb(204, 204, 204)",
+      "inactiveBorderColor": "rgb(204, 204, 204)",
+      "inactiveBorderWidth": "auto",
+      "backgroundColor": "transparent",
+      "borderWidth": 0,
+      "borderRadius": 0,
+      "pageButtonItemGap": 5,
+      "pageIconColor": "rgb(47, 69, 84)",
+      "pageIconInactiveColor": "rgb(170, 170, 170)",
+      "pageIconSize": 15,
+      "data": [
+        "fitted",
+        "unfitted",
+        "measured"
+      ]
+    },
+    {
+      "type": "plain",
+      "show": true,
+      "z": 2,
+      "left": "center",
+      "top": "auto",
+      "right": "auto",
+      "bottom": "auto",
+      "width": "auto",
+      "height": "auto",
+      "orient": "horizontal",
+      "align": "auto",
+      "padding": 5,
+      "itemGap": 10,
+      "itemWidth": 25,
+      "itemHeight": 14,
+      "symbolRotate": "inherit",
+      "selectedMode": true,
+      "inactiveColor": "rgb(204, 204, 204)",
+      "inactiveBorderColor": "rgb(204, 204, 204)",
+      "inactiveBorderWidth": "auto",
+      "backgroundColor": "transparent",
+      "borderWidth": 0,
+      "borderRadius": 0,
+      "pageButtonItemGap": 5,
+      "pageIconColor": "rgb(47, 69, 84)",
+      "pageIconInactiveColor": "rgb(170, 170, 170)",
+      "pageIconSize": 15,
+      "data": [
+        "fitted",
+        "unfitted",
+        "measured"
+      ]
+    }
+  ],
+  "tooltip": [
+    {
+      "show": true,
+      "trigger": "axis",
+      "showContent": true,
+      "alwaysShowContent": false,
+      "triggerOn": "mousemove|click",
+      "transitionDuration": 0.4,
+      "padding": 5,
+      "order": "seriesAsc"
+    },
+    {
+      "show": true,
+      "trigger": "axis",
+      "showContent": true,
+      "alwaysShowContent": false,
+      "triggerOn": "mousemove|click",
+      "transitionDuration": 0.4,
+      "padding": 5,
+      "order": "seriesAsc"
+    }
+  ],
+  "grid": [
+    {
+      "left": "10%",
+      "right": "15%",
+      "bottom": "5%",
+      "width": "80%",
+      "height": "40%"
+    },
+    {
+      "left": "10%",
+      "right": "15%",
+      "bottom": "55%",
+      "width": "80%",
+      "height": "40%"
+    }
+  ],
+  "toolbox": {
+    "show": true,
+    "orient": "horizontal",
+    "itemSize": 15,
+    "itemGap": 10,
+    "showTitle": true,
+    "feature": {"dataZoom": {
+        "show": true,
+        "filterMode": "filter",
+        "yAxisIndex": "none"
+      }},
+    "z": 2,
+    "top": "auto",
+    "right": "auto",
+    "width": "auto",
+    "height": "auto",
+    "22": {
+      "show": true,
+      "orient": "horizontal",
+      "itemSize": 15,
+      "itemGap": 10,
+      "showTitle": true,
+      "feature": {"dataZoom": {
+          "show": true,
+          "filterMode": "filter",
+          "yAxisIndex": "none"
+        }},
+      "z": 2,
+      "top": "auto",
+      "right": "auto",
+      "width": "auto",
+      "height": "auto"
+    }
+  },
+  "series": [
+    {
+      "type": "line",
+      "name": "fitted",
+      "colorBy": "series",
+      "coordinateSystem": "cartesian2d",
+      "symbol": "emptyCircle",
+      "symbolSize": 4,
+      "symbolKeepAspect": true,
+      "showSymbol": true,
+      "legendHoverLink": true,
+      "stack": null,
+      "cursor": "pointer",
+      "connectNulls": false,
+      "clip": true,
+      "triggerLineEvent": false,
+      "step": false,
+      "smooth": false,
+      "data": [
+        [
+          0.5237,
+          1.0303914554921079e-8
+        ],
+        [
+          0.5437000000000001,
+          2.1407907752069022e-8
+        ],
+        [
+          0.5637000000000001,
+          4.44309833508294e-8
+        ],
+        [
+          0.5837000000000001,
+          9.20730219983179e-8
+        ],
+        [
+          0.6037,
+          1.903815927267738e-7
+        ],
+        [
+          0.6237,
+          3.9242570680497746e-7
+        ],
+        [
+          0.6437,
+          8.053096973020812e-7
+        ],
+        [
+          0.6637000000000001,
+          1.6423303696999625e-6
+        ],
+        [
+          0.6837000000000001,
+          3.3204425048116715e-6
+        ],
+        [
+          0.7037,
+          6.634163063623522e-6
+        ],
+        [
+          0.7237,
+          1.3046354212092881e-5
+        ],
+        [
+          0.7437,
+          2.5132424749330085e-5
+        ],
+        [
+          0.7637,
+          4.717944886534209e-5
+        ],
+        [
+          0.7837000000000001,
+          8.586778695610087e-5
+        ],
+        [
+          0.8037000000000001,
+          0.000150885489831748
+        ],
+        [
+          0.8237000000000001,
+          0.00025532632155902957
+        ],
+        [
+          0.8437000000000001,
+          0.0004158321568656642
+        ],
+        [
+          0.8637000000000001,
+          0.0006525313807290989
+        ],
+        [
+          0.8837,
+          0.0009887228207947907
+        ],
+        [
+          0.9037000000000001,
+          0.001450019853359491
+        ],
+        [
+          0.9237000000000001,
+          0.0020626061222945025
+        ],
+        [
+          0.9437,
+          0.002850579803798825
+        ],
+        [
+          0.9637,
+          0.0038329423830298914
+        ],
+        [
+          0.9837,
+          0.005021192507784683
+        ],
+        [
+          1.0037,
+          0.006418345328355918
+        ],
+        [
+          1.0237,
+          0.008019572265664687
+        ],
+        [
+          1.0437,
+          0.009814001541597589
+        ],
+        [
+          1.0637,
+          0.011786940810836005
+        ],
+        [
+          1.0837,
+          0.013921910923830522
+        ],
+        [
+          1.1037,
+          0.016202182980445817
+        ],
+        [
+          1.1237,
+          0.018611772009737015
+        ],
+        [
+          1.1437,
+          0.021135980614233607
+        ],
+        [
+          1.1637,
+          0.023761625271328274
+        ],
+        [
+          1.1837,
+          0.026477064157384045
+        ],
+        [
+          1.2037,
+          0.029272114361036328
+        ],
+        [
+          1.2237,
+          0.032137916347848766
+        ],
+        [
+          1.2437,
+          0.03503647722439057
+        ],
+        [
+          1.2637,
+          0.03802682417664874
+        ],
+        [
+          1.2837,
+          0.041065043175635224
+        ],
+        [
+          1.3037,
+          0.04414865055644204
+        ],
+        [
+          1.3237,
+          0.04727313950611997
+        ],
+        [
+          1.3437000000000001,
+          0.050434711475139754
+        ],
+        [
+          1.3637000000000001,
+          0.05363002349670268
+        ],
+        [
+          1.3837000000000002,
+          0.056856131740735005
+        ],
+        [
+          1.4037000000000002,
+          0.06011043462946161
+        ],
+        [
+          1.4237000000000002,
+          0.0633906253383267
+        ],
+        [
+          1.4437000000000002,
+          0.0666946516295445
+        ],
+        [
+          1.4637000000000002,
+          0.07002068185248828
+        ],
+        [
+          1.4837,
+          0.07336707609831544
+        ]
+      ],
+      "zlevel": 0,
+      "z": 2,
+      "silent": false,
+      "xAxisIndex": 0,
+      "yAxisIndex": 0
+    },
+    {
+      "type": "line",
+      "name": "unfitted",
+      "colorBy": "series",
+      "coordinateSystem": "cartesian2d",
+      "symbol": "emptyCircle",
+      "symbolSize": 4,
+      "symbolKeepAspect": true,
+      "showSymbol": true,
+      "legendHoverLink": true,
+      "stack": null,
+      "cursor": "pointer",
+      "connectNulls": false,
+      "clip": true,
+      "triggerLineEvent": false,
+      "step": false,
+      "smooth": false,
+      "data": [
+        [
+          0.5237,
+          4.1877896781068735e-6
+        ],
+        [
+          0.5437000000000001,
+          8.348648078630727e-6
+        ],
+        [
+          0.5637000000000001,
+          1.6126798684477917e-5
+        ],
+        [
+          0.5837000000000001,
+          2.9985772374813147e-5
+        ],
+        [
+          0.6037,
+          5.338586107922483e-5
+        ],
+        [
+          0.6237,
+          9.07366816237827e-5
+        ],
+        [
+          0.6437,
+          0.00014716309489778284
+        ],
+        [
+          0.6637000000000001,
+          0.00022812489855228435
+        ],
+        [
+          0.6837000000000001,
+          0.00033891649630957144
+        ],
+        [
+          0.7037,
+          0.00048407347607642287
+        ],
+        [
+          0.7237,
+          0.0006667956165997725
+        ],
+        [
+          0.7437,
+          0.0008885731880742091
+        ],
+        [
+          0.7637,
+          0.0011491539043382674
+        ],
+        [
+          0.7837000000000001,
+          0.0014468326807936874
+        ],
+        [
+          0.8037000000000001,
+          0.0017789174819472786
+        ],
+        [
+          0.8237000000000001,
+          0.002142204467942086
+        ],
+        [
+          0.8437000000000001,
+          0.002533356985068496
+        ],
+        [
+          0.8637000000000001,
+          0.0029491570282121383
+        ],
+        [
+          0.8837,
+          0.0033866445386920192
+        ],
+        [
+          0.9037000000000001,
+          0.00384317635134521
+        ],
+        [
+          0.9237000000000001,
+          0.004316435224407427
+        ],
+        [
+          0.9437,
+          0.004804411649947063
+        ],
+        [
+          0.9637,
+          0.005305373178725051
+        ],
+        [
+          0.9837,
+          0.00581231941363335
+        ],
+        [
+          1.0037,
+          0.006335964149150108
+        ],
+        [
+          1.0237,
+          0.006868190922733386
+        ],
+        [
+          1.0437,
+          0.007408543944247888
+        ],
+        [
+          1.0637,
+          0.007956177036859635
+        ],
+        [
+          1.0837,
+          0.008510384270989765
+        ],
+        [
+          1.1037,
+          0.009070548158609571
+        ],
+        [
+          1.1237,
+          0.009636128210179073
+        ],
+        [
+          1.1437,
+          0.010206649423732232
+        ],
+        [
+          1.1637,
+          0.010781692782342596
+        ],
+        [
+          1.1837,
+          0.011360887293835557
+        ],
+        [
+          1.2037,
+          0.01194390331206285
+        ],
+        [
+          1.2237,
+          0.012530446917016384
+        ],
+        [
+          1.2437,
+          0.013120255170993144
+        ],
+        [
+          1.2637,
+          0.013713092100886674
+        ],
+        [
+          1.2837,
+          0.014308745283771185
+        ],
+        [
+          1.3037,
+          0.014907022935104045
+        ],
+        [
+          1.3237,
+          0.015507751416932565
+        ],
+        [
+          1.3437000000000001,
+          0.016110773098181937
+        ],
+        [
+          1.3637000000000001,
+          0.016715944511049283
+        ],
+        [
+          1.3837000000000002,
+          0.01732313475725131
+        ],
+        [
+          1.4037000000000002,
+          0.017932224125797445
+        ],
+        [
+          1.4237000000000002,
+          0.01854310289043018
+        ],
+        [
+          1.4437000000000002,
+          0.019155670260170163
+        ],
+        [
+          1.4637000000000002,
+          0.019769833460748915
+        ],
+        [
+          1.4837,
+          0.02038550692828761
+        ]
+      ],
+      "zlevel": 0,
+      "z": 2,
+      "silent": false,
+      "xAxisIndex": 0,
+      "yAxisIndex": 0
+    },
+    {
+      "type": "line",
+      "name": "measured",
+      "colorBy": "series",
+      "coordinateSystem": "cartesian2d",
+      "symbol": "emptyCircle",
+      "symbolSize": 4,
+      "symbolKeepAspect": true,
+      "showSymbol": true,
+      "legendHoverLink": true,
+      "stack": null,
+      "cursor": "pointer",
+      "connectNulls": false,
+      "clip": true,
+      "triggerLineEvent": false,
+      "step": false,
+      "smooth": false,
+      "data": [
+        [
+          0.5237,
+          1.25e-8
+        ],
+        [
+          0.5481,
+          3.05e-8
+        ],
+        [
+          0.5755,
+          7.1e-8
+        ],
+        [
+          0.5998,
+          1.65e-7
+        ],
+        [
+          0.6242,
+          3.94e-7
+        ],
+        [
+          0.6495,
+          9.29e-7
+        ],
+        [
+          0.6731,
+          2.21e-6
+        ],
+        [
+          0.6982,
+          4.92e-6
+        ],
+        [
+          0.7242,
+          1.11e-5
+        ],
+        [
+          0.7492,
+          2.38e-5
+        ],
+        [
+          0.7744,
+          5.17e-5
+        ],
+        [
+          0.7995,
+          0.000107
+        ],
+        [
+          0.8239,
+          0.000217
+        ],
+        [
+          0.8498,
+          0.000431
+        ],
+        [
+          0.875,
+          0.000814
+        ],
+        [
+          0.9001,
+          0.00144
+        ],
+        [
+          0.9252,
+          0.00234
+        ],
+        [
+          0.9496,
+          0.0035
+        ],
+        [
+          0.9755,
+          0.00508
+        ],
+        [
+          1.0006,
+          0.00702
+        ],
+        [
+          1.0246,
+          0.0087
+        ],
+        [
+          1.0492,
+          0.0109
+        ],
+        [
+          1.0738,
+          0.0132
+        ],
+        [
+          1.0984,
+          0.0158
+        ],
+        [
+          1.1238,
+          0.0187
+        ],
+        [
+          1.1502,
+          0.0216
+        ],
+        [
+          1.1748,
+          0.0247
+        ],
+        [
+          1.2002,
+          0.028
+        ],
+        [
+          1.224,
+          0.0313
+        ],
+        [
+          1.2494,
+          0.0349
+        ],
+        [
+          1.2749,
+          0.0386
+        ],
+        [
+          1.2995,
+          0.0424
+        ],
+        [
+          1.3241,
+          0.0463
+        ],
+        [
+          1.3504,
+          0.0502
+        ],
+        [
+          1.375,
+          0.0544
+        ],
+        [
+          1.4014,
+          0.0585
+        ],
+        [
+          1.4242,
+          0.0629
+        ],
+        [
+          1.4487,
+          0.0673
+        ],
+        [
+          1.4761,
+          0.0716
+        ],
+        [
+          1.4998,
+          0.076
+        ]
+      ],
+      "zlevel": 0,
+      "z": 2,
+      "silent": false,
+      "xAxisIndex": 0,
+      "yAxisIndex": 0
+    },
+    {
+      "type": "line",
+      "name": "fitted",
+      "colorBy": "series",
+      "coordinateSystem": "cartesian2d",
+      "symbol": "emptyCircle",
+      "symbolSize": 4,
+      "symbolKeepAspect": true,
+      "showSymbol": true,
+      "legendHoverLink": true,
+      "stack": null,
+      "cursor": "pointer",
+      "connectNulls": false,
+      "clip": true,
+      "triggerLineEvent": false,
+      "step": false,
+      "smooth": false,
+      "data": [
+        [
+          0.5237,
+          1.0303914554921079e-8
+        ],
+        [
+          0.5437000000000001,
+          2.1407907752069022e-8
+        ],
+        [
+          0.5637000000000001,
+          4.44309833508294e-8
+        ],
+        [
+          0.5837000000000001,
+          9.20730219983179e-8
+        ],
+        [
+          0.6037,
+          1.903815927267738e-7
+        ],
+        [
+          0.6237,
+          3.9242570680497746e-7
+        ],
+        [
+          0.6437,
+          8.053096973020812e-7
+        ],
+        [
+          0.6637000000000001,
+          1.6423303696999625e-6
+        ],
+        [
+          0.6837000000000001,
+          3.3204425048116715e-6
+        ],
+        [
+          0.7037,
+          6.634163063623522e-6
+        ],
+        [
+          0.7237,
+          1.3046354212092881e-5
+        ],
+        [
+          0.7437,
+          2.5132424749330085e-5
+        ],
+        [
+          0.7637,
+          4.717944886534209e-5
+        ],
+        [
+          0.7837000000000001,
+          8.586778695610087e-5
+        ],
+        [
+          0.8037000000000001,
+          0.000150885489831748
+        ],
+        [
+          0.8237000000000001,
+          0.00025532632155902957
+        ],
+        [
+          0.8437000000000001,
+          0.0004158321568656642
+        ],
+        [
+          0.8637000000000001,
+          0.0006525313807290989
+        ],
+        [
+          0.8837,
+          0.0009887228207947907
+        ],
+        [
+          0.9037000000000001,
+          0.001450019853359491
+        ],
+        [
+          0.9237000000000001,
+          0.0020626061222945025
+        ],
+        [
+          0.9437,
+          0.002850579803798825
+        ],
+        [
+          0.9637,
+          0.0038329423830298914
+        ],
+        [
+          0.9837,
+          0.005021192507784683
+        ],
+        [
+          1.0037,
+          0.006418345328355918
+        ],
+        [
+          1.0237,
+          0.008019572265664687
+        ],
+        [
+          1.0437,
+          0.009814001541597589
+        ],
+        [
+          1.0637,
+          0.011786940810836005
+        ],
+        [
+          1.0837,
+          0.013921910923830522
+        ],
+        [
+          1.1037,
+          0.016202182980445817
+        ],
+        [
+          1.1237,
+          0.018611772009737015
+        ],
+        [
+          1.1437,
+          0.021135980614233607
+        ],
+        [
+          1.1637,
+          0.023761625271328274
+        ],
+        [
+          1.1837,
+          0.026477064157384045
+        ],
+        [
+          1.2037,
+          0.029272114361036328
+        ],
+        [
+          1.2237,
+          0.032137916347848766
+        ],
+        [
+          1.2437,
+          0.03503647722439057
+        ],
+        [
+          1.2637,
+          0.03802682417664874
+        ],
+        [
+          1.2837,
+          0.041065043175635224
+        ],
+        [
+          1.3037,
+          0.04414865055644204
+        ],
+        [
+          1.3237,
+          0.04727313950611997
+        ],
+        [
+          1.3437000000000001,
+          0.050434711475139754
+        ],
+        [
+          1.3637000000000001,
+          0.05363002349670268
+        ],
+        [
+          1.3837000000000002,
+          0.056856131740735005
+        ],
+        [
+          1.4037000000000002,
+          0.06011043462946161
+        ],
+        [
+          1.4237000000000002,
+          0.0633906253383267
+        ],
+        [
+          1.4437000000000002,
+          0.0666946516295445
+        ],
+        [
+          1.4637000000000002,
+          0.07002068185248828
+        ],
+        [
+          1.4837,
+          0.07336707609831544
+        ]
+      ],
+      "zlevel": 0,
+      "z": 2,
+      "silent": false,
+      "xAxisIndex": 1,
+      "yAxisIndex": 1
+    },
+    {
+      "type": "line",
+      "name": "unfitted",
+      "colorBy": "series",
+      "coordinateSystem": "cartesian2d",
+      "symbol": "emptyCircle",
+      "symbolSize": 4,
+      "symbolKeepAspect": true,
+      "showSymbol": true,
+      "legendHoverLink": true,
+      "stack": null,
+      "cursor": "pointer",
+      "connectNulls": false,
+      "clip": true,
+      "triggerLineEvent": false,
+      "step": false,
+      "smooth": false,
+      "data": [
+        [
+          0.5237,
+          4.1877896781068735e-6
+        ],
+        [
+          0.5437000000000001,
+          8.348648078630727e-6
+        ],
+        [
+          0.5637000000000001,
+          1.6126798684477917e-5
+        ],
+        [
+          0.5837000000000001,
+          2.9985772374813147e-5
+        ],
+        [
+          0.6037,
+          5.338586107922483e-5
+        ],
+        [
+          0.6237,
+          9.07366816237827e-5
+        ],
+        [
+          0.6437,
+          0.00014716309489778284
+        ],
+        [
+          0.6637000000000001,
+          0.00022812489855228435
+        ],
+        [
+          0.6837000000000001,
+          0.00033891649630957144
+        ],
+        [
+          0.7037,
+          0.00048407347607642287
+        ],
+        [
+          0.7237,
+          0.0006667956165997725
+        ],
+        [
+          0.7437,
+          0.0008885731880742091
+        ],
+        [
+          0.7637,
+          0.0011491539043382674
+        ],
+        [
+          0.7837000000000001,
+          0.0014468326807936874
+        ],
+        [
+          0.8037000000000001,
+          0.0017789174819472786
+        ],
+        [
+          0.8237000000000001,
+          0.002142204467942086
+        ],
+        [
+          0.8437000000000001,
+          0.002533356985068496
+        ],
+        [
+          0.8637000000000001,
+          0.0029491570282121383
+        ],
+        [
+          0.8837,
+          0.0033866445386920192
+        ],
+        [
+          0.9037000000000001,
+          0.00384317635134521
+        ],
+        [
+          0.9237000000000001,
+          0.004316435224407427
+        ],
+        [
+          0.9437,
+          0.004804411649947063
+        ],
+        [
+          0.9637,
+          0.005305373178725051
+        ],
+        [
+          0.9837,
+          0.00581231941363335
+        ],
+        [
+          1.0037,
+          0.006335964149150108
+        ],
+        [
+          1.0237,
+          0.006868190922733386
+        ],
+        [
+          1.0437,
+          0.007408543944247888
+        ],
+        [
+          1.0637,
+          0.007956177036859635
+        ],
+        [
+          1.0837,
+          0.008510384270989765
+        ],
+        [
+          1.1037,
+          0.009070548158609571
+        ],
+        [
+          1.1237,
+          0.009636128210179073
+        ],
+        [
+          1.1437,
+          0.010206649423732232
+        ],
+        [
+          1.1637,
+          0.010781692782342596
+        ],
+        [
+          1.1837,
+          0.011360887293835557
+        ],
+        [
+          1.2037,
+          0.01194390331206285
+        ],
+        [
+          1.2237,
+          0.012530446917016384
+        ],
+        [
+          1.2437,
+          0.013120255170993144
+        ],
+        [
+          1.2637,
+          0.013713092100886674
+        ],
+        [
+          1.2837,
+          0.014308745283771185
+        ],
+        [
+          1.3037,
+          0.014907022935104045
+        ],
+        [
+          1.3237,
+          0.015507751416932565
+        ],
+        [
+          1.3437000000000001,
+          0.016110773098181937
+        ],
+        [
+          1.3637000000000001,
+          0.016715944511049283
+        ],
+        [
+          1.3837000000000002,
+          0.01732313475725131
+        ],
+        [
+          1.4037000000000002,
+          0.017932224125797445
+        ],
+        [
+          1.4237000000000002,
+          0.01854310289043018
+        ],
+        [
+          1.4437000000000002,
+          0.019155670260170163
+        ],
+        [
+          1.4637000000000002,
+          0.019769833460748915
+        ],
+        [
+          1.4837,
+          0.02038550692828761
+        ]
+      ],
+      "zlevel": 0,
+      "z": 2,
+      "silent": false,
+      "xAxisIndex": 1,
+      "yAxisIndex": 1
+    },
+    {
+      "type": "line",
+      "name": "measured",
+      "colorBy": "series",
+      "coordinateSystem": "cartesian2d",
+      "symbol": "emptyCircle",
+      "symbolSize": 4,
+      "symbolKeepAspect": true,
+      "showSymbol": true,
+      "legendHoverLink": true,
+      "stack": null,
+      "cursor": "pointer",
+      "connectNulls": false,
+      "clip": true,
+      "triggerLineEvent": false,
+      "step": false,
+      "smooth": false,
+      "data": [
+        [
+          0.5237,
+          1.25e-8
+        ],
+        [
+          0.5481,
+          3.05e-8
+        ],
+        [
+          0.5755,
+          7.1e-8
+        ],
+        [
+          0.5998,
+          1.65e-7
+        ],
+        [
+          0.6242,
+          3.94e-7
+        ],
+        [
+          0.6495,
+          9.29e-7
+        ],
+        [
+          0.6731,
+          2.21e-6
+        ],
+        [
+          0.6982,
+          4.92e-6
+        ],
+        [
+          0.7242,
+          1.11e-5
+        ],
+        [
+          0.7492,
+          2.38e-5
+        ],
+        [
+          0.7744,
+          5.17e-5
+        ],
+        [
+          0.7995,
+          0.000107
+        ],
+        [
+          0.8239,
+          0.000217
+        ],
+        [
+          0.8498,
+          0.000431
+        ],
+        [
+          0.875,
+          0.000814
+        ],
+        [
+          0.9001,
+          0.00144
+        ],
+        [
+          0.9252,
+          0.00234
+        ],
+        [
+          0.9496,
+          0.0035
+        ],
+        [
+          0.9755,
+          0.00508
+        ],
+        [
+          1.0006,
+          0.00702
+        ],
+        [
+          1.0246,
+          0.0087
+        ],
+        [
+          1.0492,
+          0.0109
+        ],
+        [
+          1.0738,
+          0.0132
+        ],
+        [
+          1.0984,
+          0.0158
+        ],
+        [
+          1.1238,
+          0.0187
+        ],
+        [
+          1.1502,
+          0.0216
+        ],
+        [
+          1.1748,
+          0.0247
+        ],
+        [
+          1.2002,
+          0.028
+        ],
+        [
+          1.224,
+          0.0313
+        ],
+        [
+          1.2494,
+          0.0349
+        ],
+        [
+          1.2749,
+          0.0386
+        ],
+        [
+          1.2995,
+          0.0424
+        ],
+        [
+          1.3241,
+          0.0463
+        ],
+        [
+          1.3504,
+          0.0502
+        ],
+        [
+          1.375,
+          0.0544
+        ],
+        [
+          1.4014,
+          0.0585
+        ],
+        [
+          1.4242,
+          0.0629
+        ],
+        [
+          1.4487,
+          0.0673
+        ],
+        [
+          1.4761,
+          0.0716
+        ],
+        [
+          1.4998,
+          0.076
+        ]
+      ],
+      "zlevel": 0,
+      "z": 2,
+      "silent": false,
+      "xAxisIndex": 1,
+      "yAxisIndex": 1
+    }
+  ]
+};
+      chart_diode_extract.setOption(option_diode_extract);
+    </script>
+  </body>
+</html>
