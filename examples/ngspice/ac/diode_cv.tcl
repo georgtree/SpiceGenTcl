@@ -71,7 +71,10 @@ $chart SetOptions -title {} -tooltip [list trigger axis valueFormatter $numberFo
         -toolbox {feature {dataZoom {yAxisIndex none}}}
 $chart Add lineSeries -name Capacitance -data $xydata -showAllSymbol nothing
 set fbasename [file rootname [file tail [info script]]]
-$chart Render -outfile [file normalize [file join .. html_charts $fbasename.html]] -width 800px -height 500px\
+set chartDir [file normalize [file join [file dirname [info script]] .. .. ..\
+        docs assets charts ngspice]]
+file mkdir $chartDir
+$chart Render -outfile [file join $chartDir $fbasename.html] -width 800px -height 500px\
         -divid $fbasename -jschartvar chart_$fbasename -jsvar option_$fbasename
 # docs-end plot-ticklecharts-diode-cv
 

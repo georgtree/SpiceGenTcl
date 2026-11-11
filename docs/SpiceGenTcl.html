@@ -1421,11 +1421,13 @@ obtain a dictionary where the keys are the names of the result vectors:</p>
 <span class="nv">$chart</span><span class="w"> </span><span class="nv">Add</span><span class="w"> </span><span class="s2">"lineSeries"</span><span class="w"> </span><span class="o">-</span>data<span class="w"> </span><span class="nv">$xydata</span><span class="w"> </span><span class="o">-</span>showAllSymbol<span class="w"> </span><span class="s2">"nothing"</span>
 <span class="k">set</span><span class="w"> </span>fbasename<span class="w"> </span><span class="k">[</span><span class="nb">file</span><span class="w"> </span>rootname<span class="w"> </span><span class="k">[</span><span class="nb">file</span><span class="w"> </span>tail<span class="w"> </span><span class="k">[</span><span class="nb">info</span><span class="w"> </span>script<span class="k">]]]</span>
 
-<span class="nv">$chart</span><span class="w"> </span><span class="nv">Render</span><span class="w"> </span><span class="o">-</span>outfile<span class="w"> </span><span class="k">[</span><span class="nb">file</span><span class="w"> </span>normalize<span class="w"> </span><span class="k">[</span><span class="nb">file</span><span class="w"> </span>join<span class="w"> </span>..<span class="w"> </span>html_charts<span class="w"> </span><span class="nv">$fbasename.html</span><span class="k">]]</span>
+<span class="k">set</span><span class="w"> </span>chartDir<span class="w"> </span><span class="k">[</span><span class="nb">file</span><span class="w"> </span>normalize<span class="w"> </span><span class="k">[</span><span class="nb">file</span><span class="w"> </span>join<span class="w"> </span><span class="k">[</span><span class="nb">file</span><span class="w"> </span>dirname<span class="w"> </span><span class="k">[</span><span class="nb">info</span><span class="w"> </span>script<span class="k">]]</span><span class="w"> </span>..<span class="w"> </span>..<span class="w"> </span>..<span class="w"> </span>docs<span class="w"> </span>assets<span class="w"> </span>charts<span class="w"> </span>ngspice<span class="k">]]</span>
+<span class="nb">file</span><span class="w"> </span>mkdir<span class="w"> </span><span class="nv">$chartDir</span>
+<span class="nv">$chart</span><span class="w"> </span><span class="nv">Render</span><span class="w"> </span><span class="o">-</span>outfile<span class="w"> </span><span class="k">[</span><span class="nb">file</span><span class="w"> </span>join<span class="w"> </span><span class="nv">$chartDir</span><span class="w"> </span><span class="nv">$fbasename.html</span><span class="k">]</span>
 </pre></div>
 </div>
 <p>To view result, we should open rendered resistor_divider.html chart in browser.</p>
-<iframe class="doc-chart" src="assets/charts/resistor_divider.html" title="resistor_divider" height="500" loading="lazy"></iframe>
+<iframe class="doc-chart" src="assets/charts/ngspice/resistor_divider.html" title="resistor_divider" height="500" loading="lazy"></iframe>
 <hr class="docutils" />
 <p class="centered">
 <strong>Copyright (c) George Yashin</strong></p></section>

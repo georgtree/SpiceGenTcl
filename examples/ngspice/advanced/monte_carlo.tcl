@@ -105,7 +105,10 @@ $chartTransMag SetOptions -title {} -tooltip [list trigger axis valueFormatter $
         -toolbox {feature {dataZoom {yAxisIndex none}}} -grid {left 10% right 15%}
 $chartTransMag Add lineSeries -data $xydata -showAllSymbol nothing -symbolSize 1 -name Magnitude
 set fbasename [file rootname [file tail [info script]]]
-$chartTransMag Render -outfile [file normalize [file join .. html_charts ${fbasename}_typ.html]] -width 800px\
+set chartDir [file normalize [file join [file dirname [info script]] .. .. ..\
+        docs assets charts ngspice]]
+file mkdir $chartDir
+$chartTransMag Render -outfile [file join $chartDir ${fbasename}_typ.html] -width 800px\
         -height 500px -divid ${fbasename}_typ -jschartvar chart_${fbasename}_typ -jsvar option_${fbasename}_typ
 # docs-end typical-run-and-plot-monte-carlo
 #puts [findBW frequencyInit traceVecInit -10]
@@ -209,7 +212,7 @@ $layout Add $chartNorm -bottom 10% -height 35% -width 75%
 $layout Add $chartUni -bottom 60% -height 35% -width 75%
 
 set fbasename [file rootname [file tail [info script]]]
-$layout Render -outfile [file normalize [file join .. html_charts $fbasename.html]] -width 800px -height 500px\
+$layout Render -outfile [file join $chartDir $fbasename.html] -width 800px -height 500px\
         -divid $fbasename -jschartvar chart_$fbasename -jsvar option_$fbasename
 # docs-end plot-individual-dist-ticklecharts-monte-carlo
 
@@ -224,7 +227,7 @@ $chartCombined SetOptions -title {} -legend {} -tooltip {trigger axis} -animatio
         -toolbox {feature {dataZoom {yAxisIndex none}}} -grid {left 10% right 15%}
 $chartCombined Add barSeries -data [list $uniDist] -name Uniform
 $chartCombined Add barSeries -data [list $normDistWithUniIntervals] -name Normal
-$chartCombined Render -outfile [file normalize [file join .. html_charts ${fbasename}_combined.html]] -width 800px\
+$chartCombined Render -outfile [file join $chartDir ${fbasename}_combined.html] -width 800px\
         -height 500px -divid ${fbasename}_combined -jschartvar chart_${fbasename}_combined\
         -jsvar option${fbasename}_combined
 # docs-end plot-combined-dists-ticklecharts-monte-carlo

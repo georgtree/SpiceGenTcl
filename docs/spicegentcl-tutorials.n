@@ -418,7 +418,10 @@ foreach xVec $xVecs yVec $yVecs temp $temps {
             -name ${temp}°C -symbolSize 2
 }
 set fbasename [file rootname [file tail [info script]]]
-$chart Render -outfile [file normalize [file join \&.\&. html_charts $fbasename\&.html]] -width 800px -height 500px\\
+set chartDir [file normalize [file join [file dirname [info script]] \&.\&. \&.\&. \&.\&.\\
+        docs assets charts ngspice]]
+file mkdir $chartDir
+$chart Render -outfile [file join $chartDir $fbasename\&.html] -width 800px -height 500px\\
         -divid $fbasename -jschartvar chart_$fbasename -jsvar option_$fbasename
 .fi
 .RE
@@ -593,7 +596,10 @@ $chart SetOptions -title {} -tooltip [list trigger axis valueFormatter $numberFo
         -toolbox {feature {dataZoom {yAxisIndex none}}}
 $chart Add lineSeries -name Capacitance -data $xydata -showAllSymbol nothing
 set fbasename [file rootname [file tail [info script]]]
-$chart Render -outfile [file normalize [file join \&.\&. html_charts $fbasename\&.html]] -width 800px -height 500px\\
+set chartDir [file normalize [file join [file dirname [info script]] \&.\&. \&.\&. \&.\&.\\
+        docs assets charts ngspice]]
+file mkdir $chartDir
+$chart Render -outfile [file join $chartDir $fbasename\&.html] -width 800px -height 500px\\
         -divid $fbasename -jschartvar chart_$fbasename -jsvar option_$fbasename
 .fi
 .RE
@@ -801,7 +807,10 @@ set layout [ticklecharts::Gridlayout new]
 $layout Add $chartVout -bottom 5% -height 40% -width 80%
 $layout Add $chartImeas -bottom 55% -height 40% -width 80%
 set fbasename [file rootname [file tail [info script]]]
-$layout Render -outfile [file normalize [file join \&.\&. html_charts $fbasename\&.html]] -width 800px -height 500px\\
+set chartDir [file normalize [file join [file dirname [info script]] \&.\&. \&.\&. \&.\&.\\
+        docs assets charts ngspice]]
+file mkdir $chartDir
+$layout Render -outfile [file join $chartDir $fbasename\&.html] -width 800px -height 500px\\
         -divid $fbasename -jschartvar chart_$fbasename -jsvar option_$fbasename
 .fi
 .RE
@@ -1048,7 +1057,10 @@ foreach node $nodes {
     $layout Add chartV$node -bottom [expr {4+24*[incr i]}]% -height 18% -width 80%
 }
 set fbasename [file rootname [file tail [info script]]]
-$layout Render -outfile [file normalize [file join \&.\&. html_charts $fbasename\&.html]] -width 800px -height 500px\\
+set chartDir [file normalize [file join [file dirname [info script]] \&.\&. \&.\&. \&.\&.\\
+        docs assets charts ngspice]]
+file mkdir $chartDir
+$layout Render -outfile [file join $chartDir $fbasename\&.html] -width 800px -height 500px\\
         -divid $fbasename -jschartvar chart_$fbasename -jsvar option_$fbasename
 .fi
 .RE
@@ -1176,7 +1188,10 @@ $chart Add lineSeries -data [transpose [list [freq index :] [s11Mag index :]]] -
 $chart Add lineSeries -data [transpose [list [freq index :] [s21Mag index :]]] -showAllSymbol nothing -name S21\\
         -symbolSize 0
 set fbasename [file rootname [file tail [info script]]]
-$chart Render -outfile [file normalize [file join \&.\&. html_charts $fbasename\&.html]] -width 800px -height 500px\\
+set chartDir [file normalize [file join [file dirname [info script]] \&.\&. \&.\&. \&.\&.\\
+        docs assets charts ngspice]]
+file mkdir $chartDir
+$chart Render -outfile [file join $chartDir $fbasename\&.html] -width 800px -height 500px\\
         -divid $fbasename -jschartvar chart_$fbasename -jsvar option_$fbasename
 .fi
 .RE

@@ -69,7 +69,10 @@ $chart Add lineSeries -data [transpose [list [freq index :] [s11Mag index :]]] -
 $chart Add lineSeries -data [transpose [list [freq index :] [s21Mag index :]]] -showAllSymbol nothing -name S21\
         -symbolSize 0
 set fbasename [file rootname [file tail [info script]]]
-$chart Render -outfile [file normalize [file join .. html_charts $fbasename.html]] -width 800px -height 500px\
+set chartDir [file normalize [file join [file dirname [info script]] .. .. ..\
+        docs assets charts ngspice]]
+file mkdir $chartDir
+$chart Render -outfile [file join $chartDir $fbasename.html] -width 800px -height 500px\
         -divid $fbasename -jschartvar chart_$fbasename -jsvar option_$fbasename
 # docs-end plot-ticklecharts-filter
 

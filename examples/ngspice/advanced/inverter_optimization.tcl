@@ -157,7 +157,10 @@ $chart Yaxis -name Width -minorTick {show True}  -splitLine {show True}
 $chart SetOptions -title {} -tooltip {trigger axis} -animation False -toolbox {feature {dataZoom {yAxisIndex none}}}
 $chart Add lineSeries -name {Best trajectory} -data $functionTrajectory -showAllSymbol nothing
 set fbasename [file rootname [file tail [info script]]]
-$chart Render -outfile [file normalize [file join .. html_charts ${fbasename}_plot.html]] -width 800px -height 500px\
+set chartDir [file normalize [file join [file dirname [info script]] .. .. ..\
+        docs assets charts ngspice]]
+file mkdir $chartDir
+$chart Render -outfile [file join $chartDir ${fbasename}_plot.html] -width 800px -height 500px\
         -divid ${fbasename}_plot -jschartvar chart_${fbasename}_plot -jsvar option_${fbasename}_plot
 # docs-end plot-generations-ticklecharts-inverter-optimization
 
@@ -215,7 +218,7 @@ $chart Add lineSeries -name "initial, vdd=[lindex $vSupplyVals 2]" -data $initia
 $chart Add lineSeries -name "final, vdd=[lindex $vSupplyVals 2]" -data $finalWaveform -showAllSymbol nothing\
         -symbolSize 0
 set fbasename [file rootname [file tail [info script]]]
-$chart Render -outfile [file normalize [file join .. html_charts ${fbasename}_waveforms_plot.html]] -width 800px\
+$chart Render -outfile [file join $chartDir ${fbasename}_waveforms_plot.html] -width 800px\
         -height 500px -divid ${fbasename}_waveforms_plot -jschartvar chart_${fbasename}_waveforms_plot\
         -jsvar option_${fbasename}_waveforms_plot
 

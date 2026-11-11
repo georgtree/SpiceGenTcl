@@ -267,7 +267,9 @@ $chart Yaxis -name "v(out), V" -minorTick {show "True"} -min 0 -max 3.5 -type "v
 $chart SetOptions -title {} -tooltip {trigger "axis"} -animation "False" -backgroundColor "#212121"
 $chart Add "lineSeries" -data $xydata -showAllSymbol "nothing"
 set fbasename [file rootname [file tail [info script]]]
-$chart Render -outfile [file normalize [file join .. html_charts $fbasename.html]]
+set chartDir [file normalize [file join [file dirname [info script]] .. .. .. docs assets charts ngspice]]
+file mkdir $chartDir
+$chart Render -outfile [file join $chartDir $fbasename.html]
 ```
 To view result, we should open rendered resistor_divider.html chart in browser.
 

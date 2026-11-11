@@ -147,7 +147,10 @@ foreach node $nodes {
     $layout Add chartV$node -bottom [expr {4+24*[incr i]}]% -height 18% -width 80%
 }
 set fbasename [file rootname [file tail [info script]]]
-$layout Render -outfile [file normalize [file join .. html_charts $fbasename.html]] -width 800px -height 500px\
+set chartDir [file normalize [file join [file dirname [info script]] .. .. ..\
+        docs assets charts xyce]]
+file mkdir $chartDir
+$layout Render -outfile [file join $chartDir $fbasename.html] -width 800px -height 500px\
         -divid $fbasename -jschartvar chart_$fbasename -jsvar option_$fbasename
 
 ### plot results with rbc
