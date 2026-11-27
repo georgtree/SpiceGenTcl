@@ -43,7 +43,8 @@ namespace eval ::SpiceGenTcl::Ngspice::Simulators {
             #  runLocation - location at which input netlist is stored and all output files will be saved,
             #   default is current directory
             #  -nocleanup - if provided, retains RawFile object from the previous simulation
-            argparse -help {Creates batch ngspice simulator that can be attached to top-level 'Circuit'} {
+            argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -help {Creates batch ngspice simulator that can be attached to top-level 'Circuit'} {
                 {name -help {Name of simulator object}}
                 {runLocation -optional -default . -help {Location at which input netlist is stored and all output files\
                                                                  will be saved}}
@@ -197,7 +198,8 @@ namespace eval ::SpiceGenTcl::Ngspice::Simulators {
             #  name - name of simulator object
             #  liblocation - path to .so/.dll library
             #  -nocleanup - if provided, retains RawFile object from the previous simulation
-            argparse -help {Creates batch ngspice simulator that can be attached to top-level 'Circuit'} {
+            argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -help {Creates batch ngspice simulator that can be attached to top-level 'Circuit'} {
                 {name -help {Name of simulator object}}
                 {liblocation -optional -help {Path to .so/.dll library}}
                 {-nocleanup -boolean -help {Retain RawFile object from previous simulation}}

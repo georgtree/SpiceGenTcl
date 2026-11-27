@@ -49,7 +49,8 @@ namespace eval ::SpiceGenTcl::Common::BasicDevices {
             # Resistor new 1 netp netm -r 1e3 -tc1 1 -temp {-eq temp_amb}
             # ```
             # Synopsis: name np nm -r value ?-m value? ?-temp value? ?-tc1 value? ?-tc2 value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class `Resistor` that\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help {Creates object of class `Resistor` that\
                                                                                 describes resistor} {
                 {-r= -required -help {Resistance value}}
                 {-m= -help {Multiplier value}}
@@ -108,7 +109,8 @@ namespace eval ::SpiceGenTcl::Common::BasicDevices {
             # Capacitor new 1 netp netm -c 1e3 -tc1 1 -temp {-eq temp_amb}
             # ```
             # Synopsis: name np nm -c value ?-m value? ?-temp value? ?-tc1 value? ?-tc2 value? ?-ic value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class `Capacitor` that describes\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help {Creates object of class `Capacitor` that describes\
                                                                    capacitor} {
                 {-c= -required -help {Capacitance value}}
                 {-m= -help {Multiplier value}}
@@ -167,7 +169,8 @@ namespace eval ::SpiceGenTcl::Common::BasicDevices {
             # Inductor new 1 netp netm -l 1e3 -tc1 1 -temp {-eq temp_amb}
             # ```
             # Synopsis: name np nm -l value ?-m value? ?-temp value? ?-tc1 value? ?-tc2 value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class `Inductor` that describes inductor} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help {Creates object of class `Inductor` that describes inductor} {
                 {-l= -required -help {Inductance value}}
                 {-m= -help {Multiplier value}}
                 {-temp= -help {Device temperature}}
@@ -219,7 +222,8 @@ namespace eval ::SpiceGenTcl::Common::BasicDevices {
             # SubcircuitInstance new 1 {{plus net1} {minus net2}} rcnet {{r 1} {-eq c cpar}}
             # ```
             ##nagelfar implicitvarcmd {argparse *Creates object of class 'SubcircuitInstance'*} name pins subName params
-            argparse -pfirst -help {Creates object of class 'SubcircuitInstance' that describes subcircuit instance} {
+            argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -pfirst -help {Creates object of class 'SubcircuitInstance' that describes subcircuit instance} {
                 {name -help {Name of the device without first-letter designator}}
                 {pins -help {List of pins {{pinName nodeName} {pinName nodeName} ...}}}
                 {subName -help {Name of subcircuit definition}}
@@ -256,7 +260,8 @@ namespace eval ::SpiceGenTcl::Common::BasicDevices {
             # VSwitch new 1 net1 0 netc 0 -model sw1 -on
             # ```
             # Synopsis: name np nm ncp ncm -model value ?-on|-off?
-            set arguments [argparse -inline -pfirst -help {Creates object of class `VSwitch` that describes voltage\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help {Creates object of class `VSwitch` that describes voltage\
                                                                   controlled switch device} {
                 {-model= -required -help {Model name}}
                 {-on -forbid {off} -help {Initial on state of switch}}
@@ -304,7 +309,8 @@ namespace eval ::SpiceGenTcl::Common::BasicDevices {
             # CSwitch new 1 net1 0 -icntrl v1 -model sw1 -on
             # ```
             # Synopsis: name np nm -icntrl value -model value ?-on|-off?
-            set arguments [argparse -inline -pfirst -help {Creates object of class `CSwitch` that describes current\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help {Creates object of class `CSwitch` that describes current\
                                                                   controlled switch device} {
                 {-icntrl= -required -help {Source of control current}}
                 {-model= -required -help {Model name}}
@@ -368,7 +374,8 @@ namespace eval ::SpiceGenTcl::Common::BasicDevices {
             }
             if {[info exists paramDefList]} {
                 # create definition for argparse module for passing parameters as optional arguments
-                set arguments [argparse -inline -help {Subcircuit instance parameters} "
+                set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                        -inline -synopsis {subcktObj name nodes ?-parameter value ...?} -help {Subcircuit instance parameters} "
                     [join $paramDefList \n]
                 "]
                 # create list of parameters and values from which were supplied by args
@@ -381,7 +388,8 @@ namespace eval ::SpiceGenTcl::Common::BasicDevices {
                 }
             } else {
                 if {"-help" in $args} {
-                    argparse -help {This subcircuit has no parameters} {}
+                    argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                            -synopsis {subcktObj name nodes} -help {This subcircuit has no parameters} {}
                 }
                 set params {}
             }
@@ -407,7 +415,8 @@ namespace eval ::SpiceGenTcl::Common::Sources {
             } else {
                 set typeName current
             }
-            set arguments [argparse -inline -pfirst -help "Creates object of class '[string totitle ${type}dc]' that\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help "Creates object of class '[string totitle ${type}dc]' that\
                     describes simple constant $typeName source" {
                 {-dc= -required -help {DC value}}
                 {name -help {Name of the device without first-letter designator}}
@@ -432,7 +441,8 @@ namespace eval ::SpiceGenTcl::Common::Sources {
             } else {
                 set typeName current
             }
-            set arguments [argparse -inline -pfirst -help "Creates object of class '[string totitle ${type}ac]' that\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help "Creates object of class '[string totitle ${type}ac]' that\
                     describes ac $typeName source" {
                 {-dc= -default 0 -help {DC voltage value}}
                 {-ac= -required -help {AC voltage value}}
@@ -476,7 +486,8 @@ namespace eval ::SpiceGenTcl::Common::Sources {
             } else {
                 set typeName current
             }
-            set arguments [argparse -inline -pfirst -help "Creates object of class '[string totitle ${type}pulse]' that\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help "Creates object of class '[string totitle ${type}pulse]' that\
                     describes pulse $typeName source" {
                 {-dc= -help {DC value}}
                 {-ac= -help {AC value}}
@@ -534,7 +545,8 @@ namespace eval ::SpiceGenTcl::Common::Sources {
             } else {
                 set typeName current
             }
-            set arguments [argparse -inline -pfirst -help "Creates object of class '[string totitle ${type}sin]' that\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help "Creates object of class '[string totitle ${type}sin]' that\
                     describes sinusoidal $typeName source" {
                 {-dc= -help {DC value}}
                 {-ac= -help {AC value}}
@@ -591,7 +603,8 @@ namespace eval ::SpiceGenTcl::Common::Sources {
             } else {
                 set typeName current
             }
-            set arguments [argparse -inline -pfirst -help "Creates object of class '[string totitle ${type}exp]' that\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help "Creates object of class '[string totitle ${type}exp]' that\
                     describes exponential $typeName source" {
                 {-dc= -help {DC value}}
                 {-ac= -help {AC value}}
@@ -647,7 +660,8 @@ namespace eval ::SpiceGenTcl::Common::Sources {
             } else {
                 set typeName current
             }
-            set arguments [argparse -inline -pfirst -help "Creates object of class '[string totitle ${type}pwl]' that\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help "Creates object of class '[string totitle ${type}pwl]' that\
                     describes piece-wise $typeName source" {
                 {-dc= -help {DC value}}
                 {-ac= -help {AC value}}
@@ -723,7 +737,8 @@ namespace eval ::SpiceGenTcl::Common::Sources {
             } else {
                 set typeName current
             }
-            set arguments [argparse -inline -pfirst -help "Creates object of class '[string totitle ${type}sffm]' that\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help "Creates object of class '[string totitle ${type}sffm]' that\
                     describes single-frequency FM $typeName source" {
                 {-dc= -help {DC value}}
                 {-ac= -help {AC value}}
@@ -1165,7 +1180,8 @@ namespace eval ::SpiceGenTcl::Common::Sources {
             # Vccs new 1 net1 0 netc 0 -trcond 10 -m 1
             # ```
             # Synopsis: name np nm ncp ncm -trcond value ?-m value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class `Vccs` that describes linear\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help {Creates object of class `Vccs` that describes linear\
                                                                   voltage-controlled current source} {
                 {-trcond -required -help Transconductance}
                 {-m= -help {Multiplier factor}}
@@ -1219,7 +1235,8 @@ namespace eval ::SpiceGenTcl::Common::Sources {
             # Vcvs new 1 net1 0 netc 0 -gain 10
             # ```
             # Synopsis: name np nm ncp ncm -gain value
-            set arguments [argparse -inline -pfirst -help {Creates object of class `Vcvs` that describes linear\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help {Creates object of class `Vcvs` that describes linear\
                                                                   voltage-controlled current source} {
                 {-gain -required -help {Voltage gain}}
                 {name -help {Name of the device without first-letter designator E}}
@@ -1263,7 +1280,8 @@ namespace eval ::SpiceGenTcl::Common::Sources {
             # Cccs new 1 net1 0 netc 0 -consrc vc -gain 10 -m 1
             # ```
             # Synopsis: name np nm -consrc value -gain value ?-m value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class `Cccs` that describes linear\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help {Creates object of class `Cccs` that describes linear\
                                                                   current-controlled current source} {
                 {-consrc -required -help {Name of controlling source}}
                 {-gain -required -help {Current gain}}
@@ -1317,7 +1335,8 @@ namespace eval ::SpiceGenTcl::Common::Sources {
             # Ccvs new 1 net1 0 -consrc vc -transr {-eq tres}
             # ```
             # Synopsis: name np nm -consrc value -transr value
-            set arguments [argparse -inline -pfirst -help {Creates object of class `Ccvs` that describes linear\
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -pfirst -help {Creates object of class `Ccvs` that describes linear\
                                                                   current-controlled current source} {
                 {-consrc -required -help {Name of controlling source}}
                 {-transr -required -help Transresistance}

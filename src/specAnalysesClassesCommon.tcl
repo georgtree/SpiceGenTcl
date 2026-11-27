@@ -42,7 +42,8 @@ namespace eval ::SpiceGenTcl::Common::Analyses {
             # Dc new -src v1 -start {-eq time1} -stop 5 -incr 0.1 -name dc1
             # ```
             # Synopsis: -src value -start value -stop value -incr value ?-name value?
-            set arguments [argparse -inline -help {Creates object of class `Dc` that describes DC analysis} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -help {Creates object of class `Dc` that describes DC analysis} {
                 {-name= -help {Name argument}}
                 {-src= -required -help {Name of independent voltage or current source, a resistor, or the circuit\
                                                 temperature}}
@@ -78,7 +79,8 @@ namespace eval ::SpiceGenTcl::Common::Analyses {
             # Ac new -variation dec -n 10 -fstart 1 -fstop 1e6 -name dc1
             # ```
             # Synopsis: -variation value -n value -fstart value -fstop value ?-name value?
-            set arguments [argparse -inline -help {Creates object of class `Ac` that describes AC analysis} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -help {Creates object of class `Ac` that describes AC analysis} {
                 -name=
                 {-variation= -required -enum {dec oct lin} -help {Frequency scale}}
                 {-n= -required -help {Number of points}}
@@ -114,7 +116,8 @@ namespace eval ::SpiceGenTcl::Common::Analyses {
             # Tran new -tstep 1e-9 -tstop 10e-6 -name dc1
             # ```
             # Synopsis: -tstep value -tstop value ?-tstart value ?-tmax value?? ?-uic? ?-name value?
-            set arguments [argparse -inline -help {Creates object of class `Tran` that describes TRAN analysis} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -help {Creates object of class `Tran` that describes TRAN analysis} {
                 -name=
                 {-tstep= -required -help {Size of maximum time step for plotting}}
                 {-tstop= -required -help {Stop time value}}
@@ -148,7 +151,8 @@ namespace eval ::SpiceGenTcl::Common::Analyses {
             # Op new -name op1
             # ```
             # Synopsis: ?-name value?
-            set arguments [argparse -inline -help {Creates object of class `Op` that describes OP analysis} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -help {Creates object of class `Op` that describes OP analysis} {
                 -name=
             }]
             my NameProcess $arguments [self object]

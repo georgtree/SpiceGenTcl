@@ -101,7 +101,7 @@ lappend auto_path "/chosen/prefix/lib"
 Package is written in pure Tcl with relying on multiple libraries, Tcl version is 9.0. 
 
 - [Tcllib](https://www.tcl.tk/software/tcllib/)
-- [argparse](https://github.com/georgtree/argparse)
+- [argparse](https://github.com/georgtree/argparse) 0.70 or newer
 - [ticklecharts](https://github.com/nico-robert/ticklecharts)
 - [tclmeasure](https://github.com/georgtree/tclmeasure)
 - [tclsimrawreader](https://github.com/georgtree/tclsimrawreader)

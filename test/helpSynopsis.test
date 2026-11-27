@@ -1,0 +1,26 @@
+package require tcltest 2
+namespace import ::tcltest::*
+package require SpiceGenTcl
+
+foreach class {
+    ::SpiceGenTcl::Ngspice::BasicDevices::R
+    ::SpiceGenTcl::Ngspice::BasicDevices::RModel
+    ::SpiceGenTcl::Xyce::BasicDevices::RModel
+    ::SpiceGenTcl::Ltspice::BasicDevices::VSwitchModel
+    ::SpiceGenTcl::Ngspice::Sources::Vpulse
+} {
+    foreach operation {new create} {
+        set prefix [list $class $operation]
+        set display $prefix
+        if {$operation eq {create}} {
+            lappend prefix ::helpDevice
+            append display { objectName}
+        }
+        test help-synopsis-[namespace tail $class]-$operation-$class {constructor helpers expose the public class invocation} -body {
+            {*}$prefix -help
+        } -cleanup {
+            if {[info object isa object ::helpDevice]} {::helpDevice destroy}
+        } -match glob -output "$display *" -result {}
+    }
+}
+cleanupTests

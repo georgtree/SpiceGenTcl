@@ -50,7 +50,8 @@ namespace eval ::SpiceGenTcl::Xyce::Analyses {
             # Sens new -objfunc "0.5*(V(B)-3.0)**2.0" -param "R1:R,R2:R" -name dc1
             # ```
             # Synopsis: -objfunc value -param value ?-name value?
-            set arguments [argparse -inline -help {Creates object of class 'Sens' that describes SENS ac analysis} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -help {Creates object of class 'Sens' that describes SENS ac analysis} {
                 -name=
                 {-objfunc= -required -help {Output expression}}
                 {-param= -required -help {Circuit parameter(s)}}

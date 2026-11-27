@@ -19,7 +19,7 @@ package require textutil::split
 package require struct::tree
 package require struct::list
 package require csv
-package require argparse
+package require argparse 0.70
 package require tclmeasure
 namespace import ::tcl::mathop::*
 

@@ -88,6 +88,33 @@ namespace eval ::SpiceGenTcl {
         }
     }
 
+    # Return the public constructor invocation even through ConstructorHelp or a parser helper.
+    # The nearest mixin frame identifies new/create without keeping mutable help state.
+    proc ::SpiceGenTcl::ConstructorSynopsis {object} {
+        set class [info object class $object]
+        for {set depth 1} {$depth < [info frame]} {incr depth} {
+            set frame [info frame -$depth]
+            if {[dict exists $frame class] && ([dict get $frame class] eq {::SpiceGenTcl::ConstructorHelp}) &&\
+                        [dict exists $frame method]} {
+                switch -- [dict get $frame method] {
+                    create {
+                        return [list $class create objectName]
+                    }
+                    new {
+                        return [list $class new]
+                    }
+                }
+            }
+        }
+        # Classes without the mixin retain the original invocation in the constructor frame.
+        set invocation [uplevel 1 {info level 0}]
+        if {([lindex $invocation 1] eq {create}) &&\
+                    ([uplevel 1 [list namespace which -command [lindex $invocation 0]]] eq $class)} {
+            return [list $class create objectName]
+        }
+        return [list $class new]
+    }
+
     oo::class create ConstructorHelp {
         # Class-object mixin that removes the temporary instance after constructor help.
         # Constructors must return normally on -help (the default argparse help level), and their
@@ -219,7 +246,8 @@ namespace eval ::SpiceGenTcl {
                 }
             }
             set paramDefStr [join $paramDefList \n]
-            set arguments [argparse -helplevel 3 -inline -help {} -pfirst "
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -helplevel 3 -inline\
+                                   -help {} -pfirst "
                 $paramDefStr
             " $args]
             set switches {}
@@ -310,7 +338,8 @@ namespace eval ::SpiceGenTcl {
             # floating.  Floating pin can't be netlisted, so it throws error when try to do so. Set pin name empty by
             # special method `unsetNodeName`.
             # Synopsis: name node
-            set arguments [argparse -inline -help {Creates object of class 'Pin' with name and connected node} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'Pin' with name and connected node} {
                 {name -help {Name of the pin}}
                 {node -help {Name of the node that connected to pin}}
             }]
@@ -369,7 +398,8 @@ namespace eval ::SpiceGenTcl {
             # Class models base parameter acting like a switch - its presence gives us information that something it
             # controls is on. This parameter doesn't have a value, and it is the most basic class in `Parameter` class
             # family.
-            set arguments [argparse -inline -help {Creates object of class 'ParameterSwitch' with parameter name} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'ParameterSwitch' with parameter name} {
                 {name -help {Name of the parameter}}
             }]
             my configure -name [dict get $arguments name] -value {}
@@ -391,7 +421,8 @@ namespace eval ::SpiceGenTcl {
             #  value - value of the parameter
             # Class models parameter that has a name and a value - the most common type of parameters in SPICE
             # netlist. Its representation in netlist is `name=value`, and can be called "keyword parameter".
-            set arguments [argparse -inline -help {Creates object of class 'Parameter' with parameter name and value} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'Parameter' with parameter name and value} {
                 {name -help {Name of the parameter}}
                 {value -help {Value of the parameter}}
             }]
@@ -435,8 +466,8 @@ namespace eval ::SpiceGenTcl {
             # Creates object of class `ParameterNode` with parameter name and value.
             #  name - name of the parameter
             #  value - value of the parameter
-            set arguments [argparse -inline -help {Creates object of class 'ParameterNode' with parameter name and\
-                                                           value} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'ParameterNode' with parameter name and value} {
                 {name -help {Name of the parameter}}
                 {value -help {Value of the parameter}}
             }]
@@ -458,8 +489,9 @@ namespace eval ::SpiceGenTcl {
             # Creates object of class `ParameterNodeEquation` with parameter name and value.
             #  name - name of the parameter
             #  value - value of the parameter
-            set arguments [argparse -inline -help {Creates object of class 'ParameterNodeEquation' with parameter name\
-                                                           and value} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'ParameterNodeEquation' with parameter name and\
+                                                  value} {
                 {name -help {Name of the parameter}}
                 {value -help {Value of the parameter}}
             }]
@@ -506,8 +538,8 @@ namespace eval ::SpiceGenTcl {
             #  name - name of the parameter
             #  value - value of the parameter
             # Class models parameter the same as described by `Parameter` but without check for value form.
-            set arguments [argparse -inline -help {Creates object of class 'ParameterNoCheck' with parameter name and\
-                                                           value} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'ParameterNoCheck' with parameter name and value} {
                 {name -help {Name of the parameter}}
                 {value -help {Value of the parameter}}
             }]
@@ -536,8 +568,9 @@ namespace eval ::SpiceGenTcl {
             # holding element is taken from it's position in the element's definition, for example, `R1 np nm 100 tc1=1
             # tc2=0` \- resistor with positional parameter `R=100`, you can't put it after parameters `tc1` and `tc2`,
             # it must be placed right after the pins definition.
-            set arguments [argparse -inline -help {Creates object of class 'ParameterPositional' with parameter name\
-                                                           and value} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'ParameterPositional' with parameter name\
+                                                  and value} {
                 {name -help {Name of the parameter}}
                 {value -help {Value of the parameter}}
             }]
@@ -559,8 +592,9 @@ namespace eval ::SpiceGenTcl {
             #  name - name of parameter
             #  value - value of parameter
             # Class models parameter the same as described by `ParameterPositional` but without check for value form.
-            set arguments [argparse -inline -help {Creates object of class 'ParameterPositionalNoCheck' with parameter\
-                                                           name and value} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'ParameterPositionalNoCheck' with parameter\
+                                                  name and value} {
                 {name -help {Name of the parameter}}
                 {value -help {Value of the parameter}}
             }]
@@ -618,8 +652,8 @@ namespace eval ::SpiceGenTcl {
             # Class models parameter that has a name and a value, but it differs from parent class in sense of having
             # default value, so it has special ability to reset its value to default value by special method
             # `resetValue`.
-            set arguments [argparse -inline -help {Creates object of class 'ParameterDefault' with parameter name and\
-                                                           value} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'ParameterDefault' with parameter name and value} {
                 {name -help {Name of the parameter}}
                 {value -help {Value of the parameter}}
                 {defValue -help {Default of the parameter}}
@@ -646,8 +680,9 @@ namespace eval ::SpiceGenTcl {
             #  value - value of the parameter
             # Class models parameter that has representation as an equation.
             # Example: `R={R1+R2}`
-            set arguments [argparse -inline -help {Creates object of class 'ParameterEquation' with parameter name and\
-                                                           value as an equation} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'ParameterEquation' with parameter name and\
+                                                  value as an equation} {
                 {name -help {Name of the parameter}}
                 {value -help {Value of the parameter}}
             }]
@@ -680,8 +715,9 @@ namespace eval ::SpiceGenTcl {
             #  value - value of the parameter
             # Class models parameter that has representation as an equation, but in form of positional parameter.
             # Example: `{R1+R2}`
-            set arguments [argparse -inline -help {Creates object of class 'ParameterPositionalEquation' with\
-                                                           parameter name and value as anequation} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'ParameterPositionalEquation' with parameter name and\
+                                                  value as anequation} {
                 {name -help {Name of the parameter}}
                 {value -help {Value of the parameter}}
             }]
@@ -730,7 +766,8 @@ namespace eval ::SpiceGenTcl {
             #     - keyword parameter with equation
             # This class accept definition that contains elements listed above, and generates classes: `Pin`,
             # `Parameter`, `ParameterPositional` with compositional relationship.
-            set arguments [argparse -inline -help {Creates object of class 'Device'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'Device'} {
                 {name -help {Name of the device}}
                 {pins -help {List of pins in the order they appear in SPICE device's definition together with connected\
                                      node in form: '{{Name0 NodeName} {Name1 NodeName} {Name2 NodeName} ...}'. Nodes\
@@ -787,7 +824,7 @@ namespace eval ::SpiceGenTcl {
             # Synopsis: -set pin node
             # Synopsis: -get pin
             # Synopsis: -get -all
-             argparse -help {Applied selected actions on pin of the device} {
+            argparse -help {Applied selected actions on pin of the device} {
                 {-add -key action -value add -require {pin node} -help {Add new pin to the device}}
                 {-get -key action -value get -help {Get node name connected to pin}}
                 {-set -key action -value set -require {pin node} -help {Set node name connected to pin}}
@@ -1066,7 +1103,8 @@ namespace eval ::SpiceGenTcl {
             #  instParams - list of instance parameters in form `{{name value ?-pos|eq|poseq?}  {name value
             #   ?-pos|eq|poseq?} {name value ?-pos|eq|poseq?} ...}`
             # Class represents model card in SPICE netlist.
-            set arguments [argparse -inline -help {Creates object of class 'Model'} -pfirst {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'Model'} -pfirst {
                 {name -help {Name of the model}}
                 {type -help {Type of model, for example, diode, npn, etc}}
                 {params -optional -help {{List of instance parameters in form\
@@ -1121,7 +1159,8 @@ namespace eval ::SpiceGenTcl {
             # Class represent arbitary string.  It can be used to pass any string directly into netlist, for example, it
             #  can add elements that doesn't have dedicated class.
             # Synopsis: value ?-name value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class 'RawString'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline -pfirst\
+                                   -help {Creates object of class 'RawString'} {
                 {value -help {Value of the raw string}}
                 {-name= -help {Name of the string that could be used to retrieve element from [::SpiceGenTcl::Netlist]\
                                        and its descendants object}}
@@ -1150,7 +1189,8 @@ namespace eval ::SpiceGenTcl {
             #    object and its descendants, optional
             # Class represent comment string, it can be a multiline comment.
             # Synopsis: value ?-name value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class 'Comment'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline -pfirst\
+                                   -help {Creates object of class 'Comment'} {
                 {value -help {Value of the comment}}
                 {-name= -help {Name of the string that could be used to retrieve element from [::SpiceGenTcl::Netlist]\
                                        object and its descendants}}
@@ -1181,7 +1221,8 @@ namespace eval ::SpiceGenTcl {
             #    object and its descendants, optional
             # This class represent `.include` statement.
             # Synopsis: value ?-name value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class 'Include'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline -pfirst\
+                                   -help {Creates object of class 'Include'} {
                 {value -help {Value of the include path}}
                 {-name= -help {Name of the string that could be used to retrieve element from [::SpiceGenTcl::Netlist]\
                                        object and its descendants}}
@@ -1215,7 +1256,8 @@ namespace eval ::SpiceGenTcl {
             #    object and its descendants, optional
             # This class represent `.func` statement.
             # Synopsis: declaration body ?-name value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class 'Function'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline -pfirst\
+                                   -help {Creates object of class 'Function'} {
                 {declaration -help {Function declaration}}
                 {body -help {Body of the function}}
                 {-name= -help {Name of the string that could be used to retrieve element from [::SpiceGenTcl::Netlist]\
@@ -1251,7 +1293,8 @@ namespace eval ::SpiceGenTcl {
             #    object and its descendants, optional
             # Class represent `.lib` statement.
             # Synopsis: value libvalue ?-name value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class 'Library'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline -pfirst\
+                                   -help {Creates object of class 'Library'} {
                 {value -help {Value of the include path}}
                 {libvalue -help {Value of selected library}}
                 {-name= -help {Name of the string that could be used to retrieve element from [::SpiceGenTcl::Netlist]\
@@ -1288,7 +1331,8 @@ namespace eval ::SpiceGenTcl {
             #    object and its descendants, optional
             # This class represent `.options` statement.
             # Synopsis: params ?-name value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class 'Options'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline -pfirst\
+                                   -help {Creates object of class 'Options'} {
                 {params -help {list of instance parameters in form '{{name value ?-sw?} {name value ?-sw?}\
                                                                              {name value ?-sw?} ...}'}}
                 {-name= -help {Name of the string that could be used to retrieve element from [::SpiceGenTcl::Netlist]\
@@ -1339,7 +1383,8 @@ namespace eval ::SpiceGenTcl {
             #    object and its descendants, optional
             # Class represent `.param` statement.
             # Synopsis: params ?-name value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class 'ParamStatement'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline -pfirst\
+                                   -help {Creates object of class 'ParamStatement'} {
                 {params -help {list of instance parameters in form '{{name value ?-eq?} {name value ?-eq?} ...}'}\
                          -type list}
                 {-name= -help {Name of the string that could be used to retrieve element from [::SpiceGenTcl::Netlist]\
@@ -1390,7 +1435,8 @@ namespace eval ::SpiceGenTcl {
             #    object and its descendants, optional
             # Class represent `.save` statement.
             # Synopsis: vectors ?-name value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class 'ParamStatement'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline -pfirst\
+                                   -help {Creates object of class 'ParamStatement'} {
                 {vectors -help {List of vectors in form '{vec0 vec1 vec2 ...}'} -type list}
                 {-name= -help {Name of the string that could be used to retrieve element from [::SpiceGenTcl::Netlist]\
                                        object and its descendants}}
@@ -1477,7 +1523,8 @@ namespace eval ::SpiceGenTcl {
             #    object and its descendants, optional
             # Class represent `.ic` statement.
             # Synopsis: params ?-name value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class 'Ic'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline -pfirst\
+                                   -help {Creates object of class 'Ic'} {
                 {params -help {list of instance parameters in form '{{name value ?-eq?} {name value ?-eq?} ...}'}\
                          -type list}
                 {-name= -help {Name of the string that could be used to retrieve element from [::SpiceGenTcl::Netlist]\
@@ -1544,7 +1591,8 @@ namespace eval ::SpiceGenTcl {
             #    object and its descendants, optional
             # Class represent `.global` statement.
             # Synopsis: nets ?-name value?
-            set arguments [argparse -inline -pfirst -help {Creates object of class 'Global'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline -pfirst\
+                                   -help {Creates object of class 'Global'} {
                 {nets -help {List of nets in form '{net0 net1 ...}'} -type list}
                 {-name= -help {Name of the string that could be used to retrieve element from [::SpiceGenTcl::Netlist]\
                                        object and its descendants}}
@@ -1614,7 +1662,8 @@ namespace eval ::SpiceGenTcl {
             #  -eq - optional parameter qualificator
             # This class represent `.temp` statement with temperature value.
             # Synopsis: value ?-eq?
-            set arguments [argparse -inline -help {Creates object of class 'Temp'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'Temp'} {
                 {value -help {Value of the temperature}}
                 {-eq -help {Optional parameter qualificator}}
             }]
@@ -1683,7 +1732,8 @@ namespace eval ::SpiceGenTcl {
             #  name - name of the netlist
             # Class implements netlist as a collection of SPICE elements. Any element that has SPICEElement as a parent
             # class can be added to `Netlist`, except `Options` and `Analysis`.
-            set arguments [argparse -inline -help {Creates object of class 'Netlist'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'Netlist'} {
                 {name -help {Name of the netlist}}
             }]
             my configure -name [dict get $arguments name]
@@ -1784,7 +1834,8 @@ namespace eval ::SpiceGenTcl {
             # Class implements a top level netlist which is run in SPICE. We should add [::SpiceGenTcl::Simulator]
             # object reference to make it able to run simulation.
             # Synopsis: name
-            set arguments [argparse -inline -help {Creates object of class 'CircuitNetlist'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]]\
+                    -inline -help {Creates object of class 'CircuitNetlist'} {
                 {name -help {Name of the tol-level circuit}}
             }]
             next [dict get $arguments name]
@@ -1901,7 +1952,8 @@ namespace eval ::SpiceGenTcl {
             #  params - list of input parameters in form `{{name value} {name value} {name value} ...}`
             # This class implements subcircuit, it is subclass of `Netlist` because it holds list of elements
             # inside subcircuit, together with header and connection of elements inside.
-            set arguments [argparse -inline -help {Creates object of class 'Device'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates object of class 'Device'} {
                 {name -help {Name of the subcircuit}}
                 {pins -help {List of pins in the order they appear in SPICE subcircuits definition together in form:\
                                      '{pinName0 pinName1 ...}'} -type list}
@@ -2003,7 +2055,8 @@ namespace eval ::SpiceGenTcl {
             # Class models analysis statement.
             # Synopsis: type params ?-name value?
             my variable name
-            set arguments [argparse -inline -help {Creates object of class 'Analysis'} -pfirst {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline -pfirst\
+                                   -help {Creates object of class 'Analysis'}  {
                 {type -help {Type of analysis, for example, tran, ac, dc, etc}}
                 {params -help {List of instance parameters in form '{{name value} {name -sw} {name Value -eq}\
                                                                              {name Value -posnocheck} ...}'} -type list}
@@ -2160,7 +2213,8 @@ namespace eval ::SpiceGenTcl {
             #  len - total number of points
             #  numtype - numerical type of dataset
             #  storagetype - type of storage, vector or list, default is list
-            set arguments [argparse -inline -help {Initialize object 'Dataset'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Initialize object 'Dataset'} {
                 {name -help {Name of the dataset}}
                 {type -help {Type of dataset}}
                 {len -help {Total number of points}}
@@ -2229,7 +2283,9 @@ namespace eval ::SpiceGenTcl {
             #  axis - name of axis that is linked to trace
             #  numtype - numerical type of trace
             #  storagetype - type of storage, vector or list, default is list
-            set arguments [argparse -inline -help {Initialize object 'Dataset'} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Initialize\
+            object 'Dataset'} {
                 {name -pass rest -help {Name of the trace}}
                 {type -pass rest -help {Type of trace}}
                 {len -pass rest -help {Total number of points}}
@@ -2248,7 +2304,7 @@ namespace eval ::SpiceGenTcl {
         superclass Dataset
         method getDataPoints {} {
             if {[info exists DataPoints]} {
-                return {}
+                return
             }
             return
         }
@@ -2293,7 +2349,8 @@ namespace eval ::SpiceGenTcl {
             #  -vector - enable RBC vectors storage
             #  -shared value - handle to shared simulator instance
             #  -legacy - use legacy backend for file reading, incompatible with -shared and -vector
-            set arguments [argparse -inline -help {Creates 'RawFile' object} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline\
+                                   -help {Creates 'RawFile' object} {
                 {path -help {path to raw file including it's file name}}
                 {traces2read -optional -default * -help {List of traces that will be readed, default value is *,\
                                                                  that means reading all traces}}
@@ -2790,8 +2847,9 @@ namespace eval ::SpiceGenTcl {
             # Creates object of class `Parser` that do parsing of valid simulator netlist.
             #   name - name of the object
             #   filepath - path to file that should be parsed
-            set arguments [argparse -inline -help {Creates object of class `Parser` that do parsing of valid simulator\
-                                                           netlist} {
+            set arguments [argparse -synopsiscmd [::SpiceGenTcl::ConstructorSynopsis [self]] -inline \
+                                   -help {Creates object of class `Parser` that do parsing of valid simulator\
+                                                  netlist} {
                 {name -help {Name of the object}}
                 {filepath -help {Path to file that should be parsed}}
             }]
