@@ -1,0 +1,181 @@
+name: Build and test spicegentcl
+description: Test RBC vector support with Tcl 9.1.0
+inputs:
+  toolchain:
+    description: linux-gcc, windows-ucrt64, or windows-msvc
+    required: true
+  packages:
+    description: Resolved Tcl dependency release assets for this toolchain
+    required: true
+  make-dist:
+    description: Create a distribution archive after tests pass
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        repository: tcltk/tcl
+        ref: core-9-1-0
+        path: _ci/tcl
+    - uses: actions/checkout@v4
+      with:
+        repository: tcltk/tcllib
+        ref: tcllib-2-0
+        path: _ci/tcllib
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Cache rbc release
+      id: rbc
+      uses: actions/cache@v4
+      with:
+        path: _ci/rbc
+        key: spicegentcl-release-v1-rbc-${{ inputs.toolchain }}-${{ fromJSON(inputs.packages).rbc.key }}
+    - if: steps.rbc.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: python .github/scripts/release-deps.py rbc
+    - name: Cache argparse release
+      id: argparse
+      uses: actions/cache@v4
+      with:
+        path: _ci/argparse
+        key: spicegentcl-release-v1-argparse-${{ inputs.toolchain }}-${{ fromJSON(inputs.packages).argparse.key }}
+    - if: steps.argparse.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: python .github/scripts/release-deps.py argparse
+    - name: Cache tclmeasure release
+      id: tclmeasure
+      uses: actions/cache@v4
+      with:
+        path: _ci/tclmeasure
+        key: spicegentcl-release-v1-tclmeasure-${{ inputs.toolchain }}-${{ fromJSON(inputs.packages).tclmeasure.key }}
+    - if: steps.tclmeasure.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: python .github/scripts/release-deps.py tclmeasure
+    - name: Cache tclsimrawreader release
+      id: tclsimrawreader
+      uses: actions/cache@v4
+      with:
+        path: _ci/tclsimrawreader
+        key: spicegentcl-release-v1-tclsimrawreader-${{ inputs.toolchain }}-${{ fromJSON(inputs.packages).tclsimrawreader.key }}
+    - if: steps.tclsimrawreader.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: python .github/scripts/release-deps.py tclsimrawreader
+    - name: Cache ngspicetclbridge release
+      id: ngspicetclbridge
+      uses: actions/cache@v4
+      with:
+        path: _ci/ngspicetclbridge
+        key: spicegentcl-release-v1-ngspicetclbridge-${{ inputs.toolchain }}-${{ fromJSON(inputs.packages).ngspicetclbridge.key }}
+    - if: steps.ngspicetclbridge.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: python .github/scripts/release-deps.py ngspicetclbridge
+    - if: runner.os == 'Windows'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: make zip unzip tar git diffutils bison flex mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build bison flex \
+          libblas-dev liblapack-dev libsuitesparse-dev libfftw3-dev zlib1g-dev \
+          wine wine64 xvfb xauth fonts-liberation zip unzip
+    - name: Identify simulator cache inputs
+      id: simkey
+      shell: ${{ runner.os == 'Windows' && 'msys2 {0}' || 'bash' }}
+      run: python .github/scripts/simulator-cache-key.py
+    - name: Cache ngspice executable and shared library
+      id: ngspice
+      uses: actions/cache@v4
+      with:
+        path: _ci/ngspice
+        key: spicegentcl-ngspice-v1-${{ steps.simkey.outputs.key }}-${{ hashFiles('.github/scripts/build-ngspice.sh') }}
+    - if: steps.ngspice.outputs.cache-hit != 'true'
+      shell: ${{ runner.os == 'Windows' && 'msys2 {0}' || 'bash' }}
+      run: bash .github/scripts/build-ngspice.sh
+    - name: Cache serial Trilinos
+      if: runner.os == 'Linux'
+      id: trilinos
+      uses: actions/cache@v4
+      with:
+        path: _ci/trilinos
+        key: spicegentcl-trilinos-v1-${{ steps.simkey.outputs.key }}-${{ hashFiles('.github/scripts/build-xyce.sh', '.github/scripts/simulators.json') }}
+    - if: runner.os == 'Linux' && steps.trilinos.outputs.cache-hit != 'true'
+      shell: bash
+      run: bash .github/scripts/build-xyce.sh trilinos
+    - name: Cache Xyce
+      id: xyce
+      uses: actions/cache@v4
+      with:
+        path: _ci/xyce
+        key: spicegentcl-xyce-v1-${{ steps.simkey.outputs.key }}-${{ hashFiles('.github/scripts/build-xyce.sh', '.github/scripts/install-simulator.ps1', '.github/scripts/simulators.json') }}
+    - if: runner.os == 'Linux' && steps.xyce.outputs.cache-hit != 'true'
+      shell: bash
+      run: bash .github/scripts/build-xyce.sh xyce
+    - if: runner.os == 'Windows' && steps.xyce.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: ./.github/scripts/install-simulator.ps1 xyce
+    - name: Cache extracted LTspice
+      id: ltspice
+      uses: actions/cache@v4
+      with:
+        path: _ci/ltspice
+        key: spicegentcl-ltspice-v1-${{ runner.os }}-${{ hashFiles('.github/scripts/install-ltspice.sh', '.github/scripts/install-simulator.ps1', '.github/scripts/simulators.json') }}
+    - if: runner.os == 'Linux' && steps.ltspice.outputs.cache-hit != 'true'
+      shell: bash
+      run: bash .github/scripts/install-ltspice.sh
+    - if: runner.os == 'Windows' && steps.ltspice.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: ./.github/scripts/install-simulator.ps1 ltspice
+    - if: inputs.toolchain == 'windows-msvc'
+      uses: ilammy/msvc-dev-cmd@v1
+      with:
+        arch: x64
+    - name: Identify Tcl cache inputs
+      id: key
+      shell: ${{ inputs.toolchain == 'windows-ucrt64' && 'msys2 {0}' || 'bash' }}
+      run: python .github/scripts/tcl-cache-key.py '${{ inputs.toolchain }}'
+    - name: Restore Tcl runtime
+      id: runtime
+      uses: actions/cache@v4
+      with:
+        path: _ci/runtime
+        key: ${{ steps.key.outputs.runtime }}
+    - if: inputs.toolchain != 'windows-msvc'
+      shell: ${{ inputs.toolchain == 'windows-ucrt64' && 'msys2 {0}' || 'bash' }}
+      env:
+        RUNTIME_CACHE_HIT: ${{ steps.runtime.outputs.cache-hit }}
+        MAKE_DIST: ${{ inputs.make-dist }}
+      run: bash .github/scripts/build-tea.sh
+    - if: inputs.toolchain == 'windows-msvc'
+      shell: pwsh
+      env:
+        RUNTIME_CACHE_HIT: ${{ steps.runtime.outputs.cache-hit }}
+        MAKE_DIST: ${{ inputs.make-dist }}
+      run: ./.github/scripts/build-msvc.ps1
+    - name: Preserve diagnostics
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: diagnostics-${{ inputs.toolchain }}
+        path: |
+          _ci/spicegentcl-build/*.log
+          _ci/spicegentcl-build/*.cir
+          _ci/spicegentcl-build/*.raw
+          _ci/trilinos-build/CMakeFiles/CMakeConfigureLog.yaml
+          _ci/xyce-build/CMakeFiles/CMakeConfigureLog.yaml
+        if-no-files-found: ignore

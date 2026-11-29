@@ -1,0 +1,67 @@
+package require tcltest
+namespace import ::tcltest::*
+source [file join [file dirname [info script]] .. win build.tcl]
+
+namespace eval ::nativeBuildTest {
+    proc setup {} {
+        variable work [file normalize [file join [::tcltest::temporaryDirectory] native-build-[pid]]]
+        file delete -force $work
+        file mkdir $work/docs/assets/nested
+        foreach name {index.html assets/nested/chart.html manual.n} {
+            set f [open [file join $work docs $name] w]
+            puts $f content
+            close $f
+        }
+        return $work
+    }
+    proc run {target work} {
+        ::spiceBuild::Main $target -out $work/output -docs $work/docs -lib $work/lib -docinstall $work/manual\
+                -man $work/man -dist $work/dist
+    }
+}
+
+test native-build-install {install and uninstall preserve unrelated files and merge repeated installs} -setup {
+    set work [::nativeBuildTest::setup]
+} -body {
+    foreach repeat {1 2} {
+        ::nativeBuildTest::run install-libraries $work
+        ::nativeBuildTest::run install-doc $work
+    }
+    set package $work/lib/SpiceGenTcl0.75
+    set result [list [file exists $package/src/xyce/specSimulatorClassesXyce.tcl]\
+                        [file exists $work/manual/assets/nested/chart.html] [file exists $work/man/mann/manual.n]]
+    set f [open $package/src/unrelated.tcl w]
+    puts $f keep
+    close $f
+    ::nativeBuildTest::run uninstall-libraries $work
+    ::nativeBuildTest::run uninstall-doc $work
+    lappend result [file exists $package/SpiceGenTcl.tcl] [file exists $package/src/unrelated.tcl]\
+            [file exists $work/manual/index.html]
+    set result
+} -cleanup {file delete -force $work} -output * -match glob -result {1 1 1 0 1 0}
+
+test native-build-clean {clean preserves prebuilt docs and unrelated output files} -setup {
+    set work [::nativeBuildTest::setup]
+} -body {
+    ::nativeBuildTest::run all $work
+    set f [open $work/output/keep.txt w]
+    close $f
+    ::nativeBuildTest::run clean $work
+    list [file exists $work/output/SpiceGenTcl.tcl] [file exists $work/output/keep.txt]\
+            [file exists $work/docs/index.html]
+} -cleanup {file delete -force $work} -output * -match glob -result {0 1 1}
+
+set tar [auto_execok tar]
+if {$::tcl_platform(platform) eq {windows}} {
+    set tar [file join $::env(SystemRoot) System32 tar.exe]
+}
+testConstraint nativeTar [expr {$tar ne {}}]
+test native-build-dist {native distribution uses prefix-relative installation layout} -constraints nativeTar -setup {
+    set work [::nativeBuildTest::setup]
+} -body {
+    ::nativeBuildTest::run dist $work
+    set members [split [exec {*}$tar -tzf $work/dist/SpiceGenTcl0.75.tar.gz] \n]
+    list [expr {{./lib/SpiceGenTcl0.75/pkgIndex.tcl} in $members}]\
+            [expr {{./share/SpiceGenTcl0.75/doc/assets/nested/chart.html} in $members}]
+} -cleanup {file delete -force $work} -output * -match glob -result {1 1}
+cleanupTests

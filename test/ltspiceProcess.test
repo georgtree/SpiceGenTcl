@@ -1,0 +1,71 @@
+package require tcltest
+namespace import ::tcltest::*
+package require SpiceGenTcl
+
+namespace eval ::ltspiceProcessTest {
+    proc setup {fail} {
+        variable work [file normalize [file join [::tcltest::temporaryDirectory] ltspice-process-[pid]]]
+        file mkdir $work
+        set f [open $work/simulator.tcl w]
+        puts $f {puts stderr {Wine diagnostic}}
+        if {$fail} {
+            puts $f {exit 7}
+        } else {
+            puts $f {
+                set root [file rootname [lindex $argv end]]
+                foreach extension {raw log} {
+                    set f [open $root.$extension w]; puts $f result; close $f
+                }
+            }
+        }
+        close $f
+        set hadPrefix [info exists ::env(LTSPICE_PREFIX)]
+        if {$hadPrefix} {
+            set prefix $::env(LTSPICE_PREFIX)
+        }
+        set ::env(LTSPICE_PREFIX) unused
+        try {
+            set sim [::SpiceGenTcl::Ltspice::Simulators::Batch new test $work]
+        } finally {
+            if {$hadPrefix} {
+                set ::env(LTSPICE_PREFIX) $prefix
+            } else {
+                unset ::env(LTSPICE_PREFIX)
+            }
+        }
+        set [info object namespace $sim]::Command [list [info nameofexecutable] $work/simulator.tcl]
+        oo::objdefine $sim {
+            ::oo::objdefine::method readLog {} {}
+        }
+        oo::objdefine $sim {
+            ::oo::objdefine::method readData {args} {}
+        }
+        return $sim
+    }
+}
+
+test ltspice-process-stderr {successful process diagnostics do not cause a false failure} -setup {
+    set sim [::ltspiceProcessTest::setup 0]
+} -body {
+    $sim runAndRead "test\n.end" -nodelete
+} -cleanup {
+    $sim destroy
+    file delete -force $::ltspiceProcessTest::work
+} -result {}
+
+test ltspice-process-error {failed process retains exit code and cannot reuse stale results} -setup {
+    set sim [::ltspiceProcessTest::setup 1]
+    foreach extension {raw log} {
+        set f [open $::ltspiceProcessTest::work/test.$extension w]
+        puts $f stale
+        close $f
+    }
+} -body {
+    catch {$sim runAndRead "test\n.end" -nodelete} message options
+    list [lindex [dict get $options -errorcode] 0] [lindex [dict get $options -errorcode] 2]\
+            [string match {*Wine diagnostic*} $message] [file exists $::ltspiceProcessTest::work/test.raw]
+} -cleanup {
+    $sim destroy
+    file delete -force $::ltspiceProcessTest::work
+} -result {CHILDSTATUS 7 1 0}
+cleanupTests

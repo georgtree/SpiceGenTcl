@@ -82,16 +82,17 @@ namespace eval ::SpiceGenTcl::Ltspice::Simulators {
             set rawFileName [file join $runLocation ${firstLine}.raw]
             set logFileName [file join $runLocation ${firstLine}.log]
             set cirFileName [file join $runLocation ${firstLine}.cir]
-            if {[string match -nocase *linux* $tcl_platform(os)]} {
-                catch {exec {*}$Command -b $cirFileName} errorStr
-                #puts $errorStr
-                set falseError {wine: Read access denied for device L"\\??\\Z:\\", FS volume label and serial are not\
-                                        available.}
-                if {$errorStr ni [list "$falseError\n$falseError\n$falseError" {}]} {
-                    error "LTspice failed with error '$errorStr'"
+            # Wine may write diagnostics to stderr even when LTspice succeeds. Merge
+            # diagnostics into the captured output and use the process exit status.
+            # Discard stale results so a failed run cannot read a previous simulation.
+            file delete -force -- $rawFileName $logFileName
+            if {[catch {exec {*}$Command -b $cirFileName 2>@1} diagnostics options]} {
+                return -options $options "LTspice failed: $diagnostics"
+            }
+            foreach resultFile [list $rawFileName $logFileName] {
+                if {![file isfile $resultFile] || [file size $resultFile] == 0} {
+                    error "LTspice produced no data in '$resultFile': $diagnostics"
                 }
-            } elseif {[string match -nocase {*windows nt*} $tcl_platform(os)]} { ##nagelfar nocover
-                exec {*}[list $Command -b $cirFileName]
             }
             set LastRunFileName $firstLine
             my readLog

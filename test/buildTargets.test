@@ -51,8 +51,8 @@ test build-targets-install-1 {nested runtime and late-generated docs install; un
     ::buildTargets::write $root/source/docs/late.html late
     ::buildTargets::make -j4 install "DESTDIR=$root/stage with spaces"
     set prefix "$root/stage with spaces/opt/spice-test"
-    set pkg $prefix/lib/SpiceGenTcl0.71
-    set doc $prefix/share/SpiceGenTcl0.71/doc
+    set pkg $prefix/lib/SpiceGenTcl0.75
+    set doc $prefix/share/SpiceGenTcl0.75/doc
     set result [list [file exists $pkg/src/ngspice/netlistParserClassNgspice.tcl] \
         [file exists $pkg/pkgIndex.tcl] [file exists $doc/late.html] \
         [file exists "$doc/assets/nested/space name.svg"] [file exists $doc/LICENSE.txt]]
@@ -69,7 +69,7 @@ test build-targets-dist-1 {tar and zip contain identical relocatable installatio
     set root [::buildTargets::setup]
 } -body {
     ::buildTargets::make -j4 dist-zip DESTDIR=/ignored "DIST_ROOT=$root/archive output"
-    set archive "$root/archive output/SpiceGenTcl0.71"
+    set archive "$root/archive output/SpiceGenTcl0.75"
     file mkdir $root/tar $root/zip
     exec tar -xzf $archive.tar.gz -C $root/tar
     exec unzip -q $archive.zip -d $root/zip
@@ -82,8 +82,8 @@ test build-targets-dist-1 {tar and zip contain identical relocatable installatio
             set same 0
         }
     }
-    list $same [file exists $root/tar/lib/SpiceGenTcl0.71/pkgIndex.tcl]\
-        [file exists $root/tar/share/SpiceGenTcl0.71/doc/index.html]\
+    list $same [file exists $root/tar/lib/SpiceGenTcl0.75/pkgIndex.tcl]\
+        [file exists $root/tar/share/SpiceGenTcl0.75/doc/index.html]\
         [file exists $root/tar/opt] [file exists $root/tar/ignored]
 } -cleanup {::buildTargets::cleanup} -result {1 1 1 0 0}
 

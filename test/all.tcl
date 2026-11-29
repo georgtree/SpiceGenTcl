@@ -18,10 +18,17 @@ package require tcltest
 namespace import ::tcltest::*
 package require SpiceGenTcl
 set currentDir [file normalize [file dirname [info script]]]
-configure {*}$argv -testdir $currentDir
-runAllTests
-set dirs [list ngspice ltspice xyce]
-foreach dir $dirs {
+set failed 0
+foreach dir {{} ngspice ltspice xyce} {
     configure {*}$argv -testdir [file join $currentDir $dir]
-    runAllTests
+    if {[info exists ::env(SPICEGENTCL_CI)]} {
+        # Load in every child interpreter before conditional vector tests are defined.
+        configure -load {package require rbc::vector}
+    }
+    if {[runAllTests]} {
+        set failed 1
+    }
+}
+if {[file normalize [info script]] eq [file normalize $::argv0]} {
+    exit $failed
 }

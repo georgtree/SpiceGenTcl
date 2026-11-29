@@ -1,21 +1,11 @@
 
+
+[![Tests](https://github.com/georgtree/SpiceGenTcl/actions/workflows/tests.yml/badge.svg)](https://github.com/georgtree/SpiceGenTcl/actions/workflows/tests.yml)
 ![drawing](docs/assets/img/spicegentcl_logo.svg)
 
 This package provides Tcl interface to different SPICE and SPICE-like simulator, Ngspice, Xyce.
 It was inspired by [PySpice](https://github.com/PySpice-org/PySpice) project, object-oriented interface to
 SPICE-like simulators written in Python.
-
-![Static Badge](https://img.shields.io/badge/version-0.71-blue)
-
-![Static Badge](https://img.shields.io/badge/license-MIT-blue)
-
-![Static Badge](https://img.shields.io/badge/Tcl_version-9.0-blue)
-
-![Static Badge](https://img.shields.io/badge/Kubuntu_24.04-pass-green)
-
-![Static Badge](https://img.shields.io/badge/Windows_11-pass-green)
-
-![Static Badge](https://img.shields.io/badge/coverage-93.83%25-green)
 
 ## General concept
 The general concept of the package is to build a netlist using Tcl scripts. It is based on the TclOO
@@ -63,17 +53,17 @@ Run following commands:
 - `./configure`
 - `sudo make install`
 
-Installation follows the configured prefix: Tcl scripts go to `lib/SpiceGenTcl0.71`, HTML documentation
-and the license to `share/SpiceGenTcl0.71/doc`, and manual pages to `share/man/mann` (relative to the
-prefix, unless their directories are overridden). `make install DESTDIR=/path/to/stage` stages that layout.
-Use both `--prefix=/desired/prefix` and `--exec-prefix=/desired/prefix` when overriding Tcl's install defaults.
-`make uninstall` honors the same directory overrides and removes package-owned files, preserving unrelated files.
+Installation follows the configured prefix: Tcl scripts go to `lib/SpiceGenTcl0.75`, HTML documentation and the license
+to `share/SpiceGenTcl0.75/doc`, and manual pages to `share/man/mann` (relative to the prefix, unless their directories
+are overridden). `make install DESTDIR=/path/to/stage` stages that layout.  Use both `--prefix=/desired/prefix` and
+`--exec-prefix=/desired/prefix` when overriding Tcl's install defaults.  `make uninstall` honors the same directory
+overrides and removes package-owned files, preserving unrelated files.
 
-`make doc DOCFLAGS="..."` forwards Ruff options to the generator and reports Sphinx failures as errors.
-Documentation is generated under the source tree's `docs` directory, including in out-of-tree builds.
-Ruff, Tcllib, Sphinx, the package dependencies, and any diagram tools used by the documentation must be available.
-Use `TCLLIBPATH` at configure time or as a make variable to locate dependencies.
-`make clean` preserves prebuilt documentation; `make doc-clean` removes intermediate documentation directories.
+`make doc DOCFLAGS="..."` forwards Ruff options to the generator and reports Sphinx failures as errors.  Documentation
+is generated under the source tree's `docs` directory, including in out-of-tree builds.  Ruff, Tcllib, Sphinx, the
+package dependencies, and any diagram tools used by the documentation must be available.  Use `TCLLIBPATH` at configure
+time or as a make variable to locate dependencies.  `make clean` preserves prebuilt documentation; `make doc-clean`
+removes intermediate documentation directories.
 
 For test package in place run `make test`.
 
@@ -86,16 +76,60 @@ SPICE_BUILD_TEST_TCLCONFIG=/path/to/tcl/lib tclsh9.0 test/buildTargets.test
 They require make, tar, zip and unzip, and run in an isolated temporary source fixture.
 
 ### From archive
-`make dist` creates `dist/SpiceGenTcl0.71.tar.gz` using the install targets; `make dist-zip` also creates
-`dist/SpiceGenTcl0.71.zip` with the same contents. Override `DIST_ROOT` or `DIST_NAME` as needed.
-These are installation archives, not source bundles: merge their `lib` and `share` directories into the
-chosen installation prefix. All configured installation directories must lie under `prefix` for `dist`.
-`DESTDIR` does not become part of the archive. Use the repository for sources, tests and examples.
+`make dist` creates `dist/SpiceGenTcl0.75.tar.gz` using the install targets; `make dist-zip` also creates
+`dist/SpiceGenTcl0.75.zip` with the same contents. Override `DIST_ROOT` or `DIST_NAME` as needed.  These are
+installation archives, not source bundles: merge their `lib` and `share` directories into the chosen installation
+prefix. All configured installation directories must lie under `prefix` for `dist`.  `DESTDIR` does not become part of
+the archive. Use the repository for sources, tests and examples.
 
 For a nonstandard prefix, add its library directory to Tcl's search path:
 ```tcl
 lappend auto_path "/chosen/prefix/lib"
 ```
+
+## Continuous integration and rolling packages
+
+The **Tests** workflow runs on Linux GCC, Windows UCRT64 and Windows MSVC with Tcl 9.1.0.  Each job requires RBC vectors
+and exercises ngspice batch/shared, Xyce and LTspice. Linux uses Wine and Xvfb for LTspice. Simulator preflight runs a
+voltage divider through each backend with vector output before the four test groups run; missing dependencies fail the
+job.
+
+Tcl runtimes and the matching rolling releases of argparse, RBC, tclmeasure, tclsimrawreader and NgspiceTclBridge are
+cached. Binary dependency downloads are SHA-256 verified. Linux builds SuiteSparse AMD 7.8.3, serial Trilinos 14.4 and
+Xyce 7.10. AMD/Trilinos and Xyce have separate installation caches. Both Windows jobs use the vendor Xyce
+binary. ngspice 47 is built as both an executable and a shared library.  LTspice is extracted from its vendor
+MSI. Simulator versions/checksums are recorded in `.github/scripts/simulators.json`; a changed vendor download fails
+verification until reviewed.  The first Linux build is substantially heavier than a cache hit.
+
+Run **Build packages** manually to test all three configurations and update the [`latest`
+release](https://github.com/georgtree/SpiceGenTcl/releases/tag/latest), including checksums.  Archives contain the
+existing `lib` and `share` installation layout, without simulators or third-party dependencies. SpiceGenTcl is pure Tcl;
+archive toolchain names identify the tested configuration. Failed runs retain available test logs and simulation files
+as diagnostic artifacts.
+
+### Native Windows / MSVC
+
+From an x64 Visual Studio developer command prompt, with an MSVC Tcl 9.1 installation:
+
+```bat
+set TCLLIBPATH={C:/Tcl91/lib} {C:/path/to/tcllib/modules}
+set PATH=C:\Spice64\bin;C:\path\to\Xyce\bin;C:\path\to\LTspice;%PATH%
+set NGSPICE_DLL=C:/Spice64_dll/dll-vs
+cd win
+nmake /f makefile.vc INSTALLDIR=C:\Tcl91
+nmake /f makefile.vc INSTALLDIR=C:\Tcl91 test
+nmake /f makefile.vc INSTALLDIR=C:\Tcl91 install
+```
+
+Install the matching Tcl extension dependencies first. SpiceGenTcl itself requires no C compilation. `TCLDIR` and
+`TCLSH` can override the Tcl installation and interpreter; `OUT_DIR`, `LIBDIR`, `DOCDIR`, `MANDIR`, and `DESTDIR`
+control build/install locations. Use `TESTFLAGS` for Tcltest arguments.
+
+Targets include `all`, `test`, `install`, `uninstall`, `install-libraries`, `install-doc`, `uninstall-libraries`,
+`uninstall-doc`, `doc`, `doc-clean`, `dist`, `dist-zip`, `dist-clean`, `clean`, and `distclean`. `DOCFLAGS` forwards
+documentation arguments; `DOC_PYTHON` selects Python for Sphinx. Documentation generation has the same dependencies as
+GNU make and writes under `docs`. `clean` preserves prebuilt documentation. `DIST_ROOT` and `DIST_NAME` select the
+archive destination/name; native archives use the same prefix-relative layout as GNU make.
 
 ## Dependencies
 Package is written in pure Tcl with relying on multiple libraries, Tcl version is 9.0. 
@@ -146,10 +180,10 @@ by this line:
 set filetype=binary
 ```
 
-Tcl is a cross-platform language, and because this package is written in pure Tcl, 
-you can practically run it on any platform, including Windows, Linux (all flavors), and FreeBSD. 
-Ngspice is available as pre-compiled binaries for Linux and Windows, but it can also be compiled on FreeBSD.
-Xyce is availible as pre-compiled for Windows, RHEL and MacOS, but can be compiled to any other platform.
+Tcl is a cross-platform language, and because this package is written in pure Tcl, you can practically run it on any
+platform, including Windows, Linux (all flavors), and FreeBSD.  Ngspice is available as pre-compiled binaries for Linux
+and Windows, but it can also be compiled on FreeBSD.  Xyce is availible as pre-compiled for Windows, RHEL and MacOS, but
+can be compiled to any other platform.
 
 ## Quick start
 
@@ -169,6 +203,7 @@ principle to realize special objects and reading of raw files with parametric sw
 of the class starts from capital letter, it is intended to be private and not directly accessible from outside the 
 object. Even if variable defined as a `property` (you can access it with `configure` method) and start from capital 
 letter, it is better to not try to access it directly.
+
 ### Packages imports
 
 The first step is import of package:
@@ -210,9 +245,10 @@ First step is creating circuit object:
 ```tcl
 set circuit [Circuit new {voltage divider netlist}]
 ```
-The `Circuit` command creates a new object of the `::SpiceGenTcl::Circuit` class, which is imported from the 
-`::SpiceGenTcl` namespace and represents the top-level circuit. 
-The only argument we provide is the name of the circuit, which will be printed on the first line of the netlist.
+
+The `Circuit` command creates a new object of the `::SpiceGenTcl::Circuit` class, which is imported from the
+`::SpiceGenTcl` namespace and represents the top-level circuit.  The only argument we provide is the name of the
+circuit, which will be printed on the first line of the netlist.
 
 The next step is building netlist by addding elements to top circuit object:
 ```tcl
@@ -221,15 +257,16 @@ $circuit add [R new 1 in out -r 1e3]
 $circuit add [R new 2 out 0 -r 2e3]
 $circuit add [Dc new -src v1 -start 0 -stop 5 -incr 0.1]
 ```
-An instance of the `::SpiceGenTcl::Circuit` class, referenced by the `circuit` variable, has an
-`::SpiceGenTcl::Circuit::add` method that appends the references of argument objects to it. The object-creating
-commands `Vdc`, `R`, and `Dc` — which represent a DC voltage source, a basic resistor, and a DC analysis,
-respectively — are imported from the `::SpiceGenTcl::Ngspice::Sources`, `::SpiceGenTcl::Ngspice::BasicElements`, 
-and `::SpiceGenTcl::Ngspice::Analyses` namespaces.
 
-When using the `new` subcommand, you provide the basic arguments for the element. For example, in the `R` command,
-you would supply the name '1', the name of the net connected to the positive node 'in', the name of the net
-connected to the negative node '0' (which is the global ground), and the resistance value '1e3'.
+An instance of the `::SpiceGenTcl::Circuit` class, referenced by the `circuit` variable, has an
+`::SpiceGenTcl::Circuit::add` method that appends the references of argument objects to it. The object-creating commands
+`Vdc`, `R`, and `Dc` — which represent a DC voltage source, a basic resistor, and a DC analysis, respectively — are
+imported from the `::SpiceGenTcl::Ngspice::Sources`, `::SpiceGenTcl::Ngspice::BasicElements`, and
+`::SpiceGenTcl::Ngspice::Analyses` namespaces.
+
+When using the `new` subcommand, you provide the basic arguments for the element. For example, in the `R` command, you
+would supply the name '1', the name of the net connected to the positive node 'in', the name of the net connected to the
+negative node '0' (which is the global ground), and the resistance value '1e3'.
 
 The last necessary step is to create `::SpiceGenTcl::Simulator` object with command `Batch` from
 `::SpiceGenTcl::Ngspice` namespace and attach it to `::SpiceGenTcl::Circuit` object:
@@ -246,6 +283,7 @@ obtain a dictionary where the keys are the names of the result vectors:
 ```tcl
 set data [$circuit getDataDict]
 ```
+
 The we can get vectors v(in) and v(out) from dictionary `data`:
 ```tcl
 set axis [dict get $data v(in)]
