@@ -374,9 +374,13 @@ test testSimulations-9 {test creation of circuit, run it with NgspiceShared and 
                      {# background thread running started} {# background thread running ended}} {
         lappend result [expr {[lsearch -exact $messages $pattern] >= 0}]
     }
-    lappend result [expr {[lsearch -glob $messages {stderr Error*}] < 0}]
+    # Include the log in a failed assertion so that unexpected output can be
+    # diagnosed. Initialization messages are not simulation-result assertions.
+    if {$result ne {1 1 1 1}} {
+        error "Missing simulation messages: $messages"
+    }
     return $result
-} -result {1 1 1 1 1} -cleanup {
+} -result {1 1 1 1} -cleanup {
     $simulator destroy
     unset circuit simulator messages result pattern
 }

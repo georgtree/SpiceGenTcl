@@ -6,6 +6,10 @@ platform=unix
 toolchain=linux-gcc
 native_path() { printf '%s' "$1"; }
 if [[ ${MSYSTEM:-} == UCRT64 ]]; then
+    # TCLLIBPATH is a Tcl list of native paths, not an MSYS colon-separated
+    # path list. Preserve it when make's shell starts the native Tcl process.
+    export MSYS2_ENV_CONV_EXCL="${MSYS2_ENV_CONV_EXCL:+$MSYS2_ENV_CONV_EXCL;}TCLLIBPATH"
+    export MSYS2_ARG_CONV_EXCL="${MSYS2_ARG_CONV_EXCL:+$MSYS2_ARG_CONV_EXCL;}TCLLIBPATH="
     platform=win
     toolchain=windows-ucrt64
     native_path() { cygpath -m "$1"; }

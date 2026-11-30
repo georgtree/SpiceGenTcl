@@ -30,6 +30,11 @@ foreach {dialect backend} {Ngspice Batch Ngspice Shared Xyce Batch Ltspice Batch
         if {[llength $values] != 2 || abs([lindex $values end]-2.0/3) > 1e-6} {
             error "$dialect $backend returned incorrect divider data: $values"
         }
+        if {$dialect eq {Ngspice} && $backend eq {Shared}} {
+            # Keep initialization diagnostics visible even when the numerical
+            # smoke test succeeds (for example, optional code model loading).
+            foreach message [$sim configure -log] {puts "Shared ngspice: $message"}
+        }
         puts "Verified $dialect $backend simulation and RBC output"
     } finally {
         $sim destroy
