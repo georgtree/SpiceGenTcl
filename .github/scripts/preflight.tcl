@@ -2,7 +2,8 @@
 foreach package {SpiceGenTcl argparse tclmeasure tclsimrawreader ngspicetclbridge rbc::vector} {
     puts "$package [package require $package]"
 }
-foreach simulator {ngspice Xyce} {
+set ngspiceCommand [expr {$::tcl_platform(platform) eq {windows} ? "ngspice_con" : "ngspice"}]
+foreach simulator [list $ngspiceCommand Xyce] {
     if {[auto_execok $simulator] eq {}} {error "Missing simulator: $simulator"}
 }
 if {$::tcl_platform(platform) eq {windows}} {

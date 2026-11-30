@@ -25,8 +25,11 @@ for kind in shared batch; do
     make install
 done
 if [[ ${MSYSTEM:-} == UCRT64 ]]; then
-    # Libtool names this DLL libngspice-0.dll. The test suite expects ngspice.dll.
     cd "$prefix/bin"
+    # The MinGW build installs ngspice.exe; SpiceGenTcl uses the console
+    # distribution's ngspice_con.exe name on Windows. Keep both names.
+    cp ngspice.exe ngspice_con.exe
+    # Libtool names this DLL libngspice-0.dll. The test suite expects ngspice.dll.
     if [[ ! -f ngspice.dll ]]; then
         dll=(libngspice*.dll)
         cp "${dll[0]}" ngspice.dll

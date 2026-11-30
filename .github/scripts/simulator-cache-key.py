@@ -15,7 +15,8 @@ if os.environ.get('MSYSTEM') == 'UCRT64':
         *('mingw-w64-ucrt-x86_64-'+p for p in ('gcc','binutils','crt','headers','libgcc','libwinpthread')))
 else:
     inputs['packages'] = output('dpkg-query', '-W', 'gcc', 'g++', 'binutils', 'libc6-dev',
-        'cmake', 'ninja-build', 'libblas-dev', 'liblapack-dev', 'libsuitesparse-dev', 'libfftw3-dev')
+        'cmake', 'ninja-build', 'flex', 'bison', 'libfl-dev',
+        'libblas-dev', 'liblapack-dev', 'libsuitesparse-dev', 'libfftw3-dev')
 digest = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
 with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
     print('key='+digest, file=f)
